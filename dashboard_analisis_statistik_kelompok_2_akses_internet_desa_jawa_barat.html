@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Statistik Kelompok 2 | Akses Internet Desa Jawa Barat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js untuk grafik interaktif siap screenshot -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome untuk ikon bersih -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e3a5f',
+                            900: '#0f243e',
+                        },
+                        teal: {
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-btn.active {
+            background-color: #0f243e;
+            color: #ffffff;
+            border-color: #0f243e;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Notifikasi Toast (Pengganti alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Header Utama -->
+    <header class="bg-navy-900 text-white shadow-lg border-b border-navy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 text-xs font-semibold bg-teal-600 text-white rounded-full">KELOMPOK 2 • TEMA DIGITAL</span>
+                        <span class="px-2.5 py-0.5 text-xs font-medium bg-navy-800 text-slate-200 rounded-full border border-slate-600">Statistika Bisnis & Analitika Data</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Analisis Proporsi Akses Internet Desa/Kelurahan di Jawa Barat</h1>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-0.5">Uji Proporsi Satu Sampel ($n = 30$ Acak Sederhana Tanpa Pengembalian) • Tugas Proyek Analisis Data Publik</p>
+                </div>
+
+                <!-- Status Data Aktif Badge -->
+                <div id="dataModeBanner" class="bg-amber-500/20 border border-amber-400/50 rounded-xl px-4 py-2.5 flex items-center gap-3">
+                    <i class="fa-solid fa-flask text-amber-300 text-lg"></i>
+                    <div>
+                        <div id="dataModeTitle" class="text-xs font-bold uppercase tracking-wider text-amber-300">Mode: Data Simulasi Latihan</div>
+                        <div id="dataModeSubtitle" class="text-xs text-slate-200">Bukan data resmi pemerintah — ganti dengan CSV asli sebelum dikumpulkan</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Utama -->
+            <nav class="flex overflow-x-auto gap-2 mt-5 pb-1 no-print" aria-label="Navigasi Tahapan Analisis">
+                <button onclick="switchTab('data')" id="tab-data" class="tab-btn active whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-600 bg-navy-800 text-slate-200 hover:bg-navy-800/80 transition flex items-center gap-2">
+                    <i class="fa-solid fa-database"></i> 1. Input Data & Sampel ($n=30$)
+                </button>
+                <button onclick="switchTab('ttm12')" id="tab-ttm12" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-600 bg-navy-800 text-slate-200 hover:bg-navy-800/80 transition flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column"></i> 2. Konteks & Statistik Deskriptif
+                </button>
+                <button onclick="switchTab('ttm34')" id="tab-ttm34" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-600 bg-navy-800 text-slate-200 hover:bg-navy-800/80 transition flex items-center gap-2">
+                    <i class="fa-solid fa-wave-square"></i> 3. Distribusi & Interval 95%
+                </button>
+                <button onclick="switchTab('ttm5')" id="tab-ttm5" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-600 bg-navy-800 text-slate-200 hover:bg-navy-800/80 transition flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced"></i> 4. Uji Hipotesis Proporsi
+                </button>
+                <button onclick="switchTab('ppt')" id="tab-ppt" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-600 bg-navy-800 text-slate-200 hover:bg-navy-800/80 transition flex items-center gap-2">
+                    <i class="fa-solid fa-person-chalkboard"></i> 5. Kerangka 10 Slide PPT & Rubrik
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Ringkasan KPI Global (Selalu Terlihat) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 w-full">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <div class="text-xs font-medium text-slate-500 flex items-center justify-between">
+                    <span>Kerangka Populasi ($N$)</span>
+                    <i class="fa-solid fa-map-location-dot text-navy-800"></i>
+                </div>
+                <div id="kpi-N" class="text-2xl font-bold text-navy-900 mt-1">120</div>
+                <div id="kpi-N-status" class="text-xs text-emerald-600 font-medium mt-0.5"><i class="fa-solid fa-check-circle"></i> Memenuhi syarat ($\ge 60$)</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <div class="text-xs font-medium text-slate-500 flex items-center justify-between">
+                    <span>Ukuran Sampel ($n$)</span>
+                    <i class="fa-solid fa-dice text-teal-600"></i>
+                </div>
+                <div id="kpi-n" class="text-2xl font-bold text-navy-900 mt-1">30</div>
+                <div id="kpi-fpc" class="text-xs text-slate-500 mt-0.5">Fraksi sampel $n/N$: 25.0%</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <div class="text-xs font-medium text-slate-500 flex items-center justify-between">
+                    <span>Proporsi Sampel ($\hat{p}$)</span>
+                    <i class="fa-solid fa-wifi text-teal-600"></i>
+                </div>
+                <div id="kpi-phat" class="text-2xl font-bold text-teal-700 mt-1">83.33%</div>
+                <div id="kpi-counts" class="text-xs text-slate-600 mt-0.5">25 Ada • 5 Tidak Ada</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <div class="text-xs font-medium text-slate-500 flex items-center justify-between">
+                    <span>Target Pembanding ($p_0$)</span>
+                    <i class="fa-solid fa-bullseye text-indigo-600"></i>
+                </div>
+                <div id="kpi-p0" class="text-2xl font-bold text-indigo-900 mt-1">80.00%</div>
+                <div id="kpi-h1dir" class="text-xs text-slate-500 mt-0.5">Uji: Dua Arah ($p \neq p_0$)</div>
+            </div>
+
+            <div class="col-span-2 lg:col-span-1 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <div class="text-xs font-medium text-slate-500 flex items-center justify-between">
+                    <span>Keputusan Uji ($\alpha=0.05$)</span>
+                    <i class="fa-solid fa-gavel text-navy-800"></i>
+                </div>
+                <div id="kpi-decision" class="text-base sm:text-lg font-bold text-slate-800 mt-1">Gagal Tolak $H_0$</div>
+                <div id="kpi-pvalue" class="text-xs text-slate-500 mt-0.5">p-eksak: 0.8190 | p-Z: 0.6481</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: INPUT DATA NYATA, SIMULASI, & PENGACAKAN SAMPEL    -->
+        <!-- ========================================================= -->
+        <div id="panel-data" class="tab-panel space-y-6">
+            
+            <!-- Peringatan Integritas Data -->
+            <div class="bg-blue-50 border-l-4 border-navy-800 p-4 rounded-r-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="text-sm text-navy-900">
+                    <p class="font-bold"><i class="fa-solid fa-shield-halved mr-1.5 text-navy-800"></i>Aturan Integritas Data Proyek Kelompok 2:</p>
+                    <p class="text-slate-700 mt-1">Gunakan dataset resmi dari <strong>Open Data Jabar</strong> atau <strong>BPS Jawa Barat</strong> (1 baris = 1 desa/kelurahan pada satu tahun yang sama, minimal 60 unit unik, disarankan &gt;100). Jangan masukkan baris "Jumlah/Total", duplikasi desa, atau menggabungkan beberapa tahun sekaligus.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button onclick="loadSimulationData()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-flask"></i> Muat Data Simulasi Latihan (120 Desa)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Kolom Kiri: Metadata Sumber & Parameter p0 (5 kolom) -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Form Metadata Sumber (Pengantar) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-file-signature text-teal-600"></i> Metadata Sumber Resmi (Wajib Slide 1)
+                        </h2>
+                        <div class="space-y-3 mt-4 text-sm">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Sumber Data Saat Ini</label>
+                                <select id="metaSourceType" onchange="updateMetadataAndRecalc()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                    <option value="simulasi">DATA SIMULASI LATIHAN (Untuk Demo & Uji Coba)</option>
+                                    <option value="resmi">DATA RESMI PEMERINTAH (BPS / Open Data Jabar)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Lembaga Sumber</label>
+                                <input type="text" id="metaInstitution" oninput="updateMetadataAndRecalc()" value="Dinas Komunikasi dan Informatika Provinsi Jawa Barat (Open Data Jabar)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Dataset</label>
+                                <input type="text" id="metaTitle" oninput="updateMetadataAndRecalc()" value="Status Akses Internet Desa/Kelurahan di Provinsi Jawa Barat (Simulasi Latihan)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Pengamatan</label>
+                                    <input type="text" id="metaYear" oninput="updateMetadataAndRecalc()" value="2024" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Akses</label>
+                                    <input type="date" id="metaAccessDate" oninput="updateMetadataAndRecalc()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">URL Langsung Sumber Dataset</label>
+                                <input type="url" id="metaUrl" oninput="updateMetadataAndRecalc()" value="https://opendata.jabarprov.go.id/" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Penetapan Hipotesis & Nilai Pembanding p0 SEBELUM Melihat Sampel -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-base font-bold text-navy-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-bullseye text-indigo-600"></i> Parameter Uji & Target ($p_0$) Sebelum Sampel
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-2">Sesuai aturan tugas, tetapkan $p_0$ dan arah hipotesis alternatif ($H_1$) <strong>sebelum</strong> melihat hasil sampel.</p>
+                        
+                        <div class="space-y-3 mt-3 text-sm">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Proporsi Target ($p_0$)</label>
+                                    <div class="relative">
+                                        <input type="number" id="inputP0" step="0.01" min="0.01" max="0.99" value="0.80" onchange="recalculateAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                        <span class="absolute right-3 top-2 text-xs text-slate-400" id="p0PercentHint">= 80.0%</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Arah Hipotesis ($H_1$)</label>
+                                    <select id="inputH1Dir" onchange="recalculateAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                        <option value="two">Dua Arah ($p \neq p_0$)</option>
+                                        <option value="greater">Lebih Besar ($p &gt; p_0$)</option>
+                                        <option value="less">Lebih Kecil ($p &lt; p_0$)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Dasar Penetapan $p_0$ (Label Kejujuran Akademik)</label>
+                                <select id="inputP0Basis" onchange="recalculateAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                                    <option value="Asumsi target simulasi kelompok untuk latihan (bukan angka target resmi pemerintah)">Asumsi target simulasi kelompok untuk latihan (bukan fakta pemerintah)</option>
+                                    <option value="Sasaran resmi program digitalisasi desa / RPJMD Provinsi Jawa Barat">Sasaran resmi program digitalisasi desa / RPJMD (cantumkan dokumen)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Kolom Kanan: Input CSV/Excel Nyata & Validasi Kerangka (7 kolom) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-file-csv text-teal-600"></i> Input & Validasi Data Kerangka Populasi ($N$)
+                            </h2>
+                            <div class="flex items-center gap-2">
+                                <label class="cursor-pointer px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-upload"></i> Unggah File .CSV
+                                    <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleFileUpload(event)" class="hidden">
+                                </label>
+                                <button onclick="downloadPopulationCSV()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-download"></i> Unduh Kerangka CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-600 mt-3">
+                            Tempel (<em>paste</em>) data dari Excel/CSV Open Data Jabar di bawah ini. Format kolom (dipisah koma <code class="bg-slate-100 px-1 rounded">,</code> titik koma <code class="bg-slate-100 px-1 rounded">;</code> atau Tab dari Excel):<br>
+                            <span class="font-mono text-[11px] text-navy-800 font-semibold">Kode_Desa, Nama_Desa, Kabupaten_Kota, Status_Internet (Ada / Tidak)</span>
+                        </p>
+
+                        <textarea id="rawDataInput" rows="7" placeholder="Contoh:&#10;3201012001, Desa Purasari, Kab. Bogor, Ada&#10;3201012002, Desa Purwabakti, Kab. Bogor, Tidak&#10;..." class="w-full mt-2.5 rounded-xl border border-slate-300 p-3 font-mono text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+                            <div id="validationFeedback" class="text-xs font-medium text-emerald-700">
+                                <i class="fa-solid fa-circle-check"></i> 120 baris valid unik terdeteksi (0 duplikasi, 0 baris total).
+                            </div>
+                            <button onclick="parseAndValidateUserInput()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-double"></i> Proses & Validasi Data Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Pengambilan Sampel Acak Sederhana Tanpa Pengembalian (n = 30) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-shuffle text-teal-600"></i> Pengambilan Sampel Acak Sederhana ($n = 30$)
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Simple Random Sampling tanpa pengembalian menggunakan algoritma Fisher-Yates dengan Seed tercatat.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center bg-slate-100 rounded-xl px-2.5 py-1 border border-slate-200">
+                                    <span class="text-[11px] font-semibold text-slate-500 mr-1.5">Seed:</span>
+                                    <input type="text" id="randomSeedInput" value="KELOMPOK2-2026" class="w-28 bg-transparent text-xs font-mono font-bold text-navy-900 focus:outline-none">
+                                </div>
+                                <button onclick="drawRandomSample(false)" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-play"></i> Acak Sesuai Seed
+                                </button>
+                                <button onclick="drawRandomSample(true)" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5" title="Buat seed baru secara acak">
+                                    <i class="fa-solid fa-dice"></i> Seed Baru
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Langkah Pengacakan & Ekspor -->
+                        <div class="bg-slate-50 rounded-xl p-3 mt-3 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="text-xs text-slate-700">
+                                <span class="font-bold text-navy-900">Jejak Pengacakan:</span> Kerangka $N = <span id="sampleFrameCount">120</span>$ diindeks $1 \dots N$, diacak tanpa pengembalian dengan Seed <code id="activeSeedDisplay" class="bg-white px-1.5 py-0.5 rounded border border-slate-300 font-bold text-teal-700">KELOMPOK2-2026</code>, lalu diambil $n = 30$ unit pertama.
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="copySampleTable()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-navy-900 border border-slate-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                                    <i class="fa-regular fa-copy"></i> Salin 30 ID (Excel)
+                                </button>
+                                <button onclick="downloadSampleCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-excel"></i> Ekspor Sampel CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tabel 30 Sampel Terpilih -->
+                        <div class="mt-4 overflow-x-auto max-h-80 border border-slate-200 rounded-xl">
+                            <table class="min-w-full divide-y divide-slate-200 text-xs">
+                                <thead class="bg-navy-900 text-white sticky top-0">
+                                    <tr>
+                                        <th class="px-3 py-2.5 text-left font-semibold">No.</th>
+                                        <th class="px-3 py-2.5 text-left font-semibold">No. Urut Kerangka</th>
+                                        <th class="px-3 py-2.5 text-left font-semibold">ID / Kode Desa</th>
+                                        <th class="px-3 py-2.5 text-left font-semibold">Nama Desa/Kelurahan</th>
+                                        <th class="px-3 py-2.5 text-left font-semibold">Kabupaten/Kota</th>
+                                        <th class="px-3 py-2.5 text-center font-semibold">Status Internet</th>
+                                        <th class="px-3 py-2.5 text-center font-semibold">Kode Biner ($X_i$)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sampleTableBody" class="divide-y divide-slate-100 bg-white">
+                                    <!-- Diisi otomatis oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: KONTEKS & STATISTIK DESKRIPTIF                     -->
+        <!-- ========================================================= -->
+        <div id="panel-ttm12" class="tab-panel hidden space-y-6">
+            
+            <!-- Bagian 1: Definisi Masalah & Komponen Penelitian -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-navy-900 text-white text-xs rounded-lg">Bagian 1</span>
+                        Masalah Bisnis, Definisi Populasi, Unit Analisis & Metadata
+                    </h2>
+                    <span class="text-xs font-medium text-slate-500">Bobot Rubrik: 15 Poin</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 text-sm">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase text-teal-700 mb-1">1. Masalah Bisnis & Kebijakan Publik</div>
+                        <p class="text-slate-700 leading-relaxed">
+                            Pemerataan infrastruktur digital di tingkat desa merupakan prasyarat utama transformasi ekonomi digital (UMKM daring, layanan publik desa, dan literasi keuangan). Pemerintah daerah maupun penyedia layanan telekomunikasi memerlukan bukti empiris apakah cakupan desa yang telah memiliki akses internet di Jawa Barat telah mencapai target sasaran (<span id="ttm1-p0-text" class="font-bold">80.0%</span>) atau masih memerlukan percepatan intervensi infrastruktur.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase text-teal-700 mb-1">2. Populasi, Kerangka & Unit Analisis</div>
+                        <ul class="text-slate-700 space-y-1 text-xs sm:text-sm">
+                            <li><strong>Populasi Target:</strong> Seluruh desa/kelurahan di Provinsi Jawa Barat pada tahun <span id="ttm1-year" class="font-semibold">2024</span>.</li>
+                            <li><strong>Kerangka Sampel ($N$):</strong> <span id="ttm1-N" class="font-bold">120</span> desa/kelurahan unik valid dalam dataset sumber.</li>
+                            <li><strong>Unit Analisis (1 Baris):</strong> 1 Desa atau Kelurahan.</li>
+                            <li><strong>Variabel Terukur:</strong> Status akses internet desa (Variabel Kategorik Biner: <em>Ada</em> = 1, <em>Tidak</em> = 0).</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase text-teal-700 mb-1">3. Parameter Populasi vs Statistik Sampel</div>
+                        <ul class="text-slate-700 space-y-1 text-xs sm:text-sm">
+                            <li><strong>Parameter ($p$):</strong> Proporsi sesungguhnya desa/kelurahan di kerangka populasi yang memiliki akses internet (tidak diketahui secara pasti tanpa sensus penuh, diuji terhadap $p_0 = <span id="ttm1-p0-val">0.80</span>$).</li>
+                            <li><strong>Statistik Sampel ($\hat{p}$):</strong> Proporsi desa/kelurahan dengan akses internet dalam sampel acak $n = 30$, yaitu <span id="ttm1-phat-val" class="font-bold text-teal-700">0.8333 (83.33%)</span>.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase text-teal-700 mb-1">4. Keterlacakan Sumber & Batas Kesimpulan</div>
+                        <ul class="text-slate-700 space-y-1 text-xs">
+                            <li><strong>Lembaga & Judul:</strong> <span id="ttm1-source">Dinas Komunikasi dan Informatika Provinsi Jawa Barat</span></li>
+                            <li><strong>URL & Akses:</strong> <span id="ttm1-url" class="text-blue-700 break-all">https://opendata.jabarprov.go.id/</span> (Diakses: <span id="ttm1-date">-</span>)</li>
+                            <li><strong>Batas Inferensi:</strong> Hanya berlaku untuk kerangka wilayah & tahun pengamatan tersebut; tidak mengukur kecepatan/kualitas sinyal maupun hubungan sebab-akibat.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian 2: Statistik Deskriptif Biner & Visualisasi -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-teal-600 text-white text-xs rounded-lg">Bagian 2</span>
+                        Statistik Deskriptif Variabel Biner & Visualisasi (Sampel $n = 30$)
+                    </h2>
+                    <span class="text-xs font-medium text-slate-500">Bobot Rubrik: 15 Poin</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
+                    <!-- Tabel Frekuensi & Ukuran Statistik Biner -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="overflow-hidden border border-slate-200 rounded-xl">
+                            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                                <thead class="bg-slate-100 text-navy-900">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left font-bold">Kategori Status Internet</th>
+                                        <th class="px-4 py-3 text-center font-bold">Kode ($X_i$)</th>
+                                        <th class="px-4 py-3 text-right font-bold">Frekuensi Sampel ($f_i$)</th>
+                                        <th class="px-4 py-3 text-right font-bold">Proporsi Sampel ($\hat{p}$)</th>
+                                        <th class="px-4 py-3 text-right font-bold text-slate-500">Proporsi Kerangka ($N$)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white">
+                                    <tr>
+                                        <td class="px-4 py-3 font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1.5"></i>Ada Akses Internet</td>
+                                        <td class="px-4 py-3 text-center font-mono">1</td>
+                                        <td id="desc-count-ada" class="px-4 py-3 text-right font-bold">25</td>
+                                        <td id="desc-prop-ada" class="px-4 py-3 text-right font-bold text-emerald-700">83.33% (0.8333)</td>
+                                        <td id="desc-pop-ada" class="px-4 py-3 text-right text-slate-500">82.50%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 font-semibold text-rose-700"><i class="fa-solid fa-circle-xmark mr-1.5"></i>Tidak Ada Akses Internet</td>
+                                        <td class="px-4 py-3 text-center font-mono">0</td>
+                                        <td id="desc-count-tidak" class="px-4 py-3 text-right font-bold">5</td>
+                                        <td id="desc-prop-tidak" class="px-4 py-3 text-right font-bold text-rose-700">16.67% (0.1667)</td>
+                                        <td id="desc-pop-tidak" class="px-4 py-3 text-right text-slate-500">17.50%</td>
+                                    </tr>
+                                    <tr class="bg-slate-50 font-bold text-navy-900">
+                                        <td class="px-4 py-3">Total Observasi</td>
+                                        <td class="px-4 py-3 text-center">-</td>
+                                        <td id="desc-total-n" class="px-4 py-3 text-right">30</td>
+                                        <td class="px-4 py-3 text-right">100.00% (1.0000)</td>
+                                        <td id="desc-total-N" class="px-4 py-3 text-right text-slate-500">100.00% (N=120)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Catatan Metodologis Ukuran Pemusatan & Penyebaran Data Biner -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5">
+                            <div class="font-bold text-amber-900"><i class="fa-solid fa-lightbulb mr-1"></i>Pemahaman Variabel Biner (Syarat Kualitas Rubrik):</div>
+                            <p>• Karena variabel berjenis <strong>kategorik biner</strong> (<em>Ada</em> vs <em>Tidak</em>), ukuran ringkasan utama yang tepat adalah <strong>frekuensi</strong>, <strong>modus</strong> (<span id="desc-modus" class="font-bold">Ada Akses Internet</span>), dan <strong>proporsi sampel</strong> ($\hat{p} = x/n$).</p>
+                            <p>• Jika dikodekan biner ($1=\text{Ada}, 0=\text{Tidak}$), rerata sampel identik dengan proporsi ($\bar{x} = \hat{p} = <span id="desc-mean-bin">0.8333</span>$) dan simpangan baku biner sampel adalah $s = \sqrt{\frac{n}{n-1}\hat{p}(1-\hat{p})} = <span id="desc-sd-bin">0.3790</span>$.</p>
+                            <p>• Kami <strong>tidak</strong> menghitung rata-rata kode wilayah/ID desa karena tidak memiliki makna kuantitatif.</p>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Batang Interaktif -->
+                    <div class="lg:col-span-6 bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-navy-900 uppercase">Grafik Batang: Distribusi Status Akses Internet</span>
+                            <span class="text-[11px] text-slate-500">Siap Screenshot untuk Slide 5</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="barChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: DISTRIBUSI SAMPLING & INTERVAL KEPERCAYAAN 95%     -->
+        <!-- ========================================================= -->
+        <div id="panel-ttm34" class="tab-panel hidden space-y-6">
+            
+            <!-- Bagian 3: Distribusi Sampling, SE, & Pemeriksaan Syarat Normal -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-navy-900 text-white text-xs rounded-lg">Bagian 3</span>
+                        Distribusi Sampling Proporsi, Standard Error & Pemeriksaan Syarat Normal
+                    </h2>
+                    <span class="text-xs font-medium text-slate-500">Bobot Rubrik: 15 Poin</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+                    <!-- Kartu Standard Error -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <div class="text-xs font-bold uppercase text-navy-800">1. Standard Error (SE) Proporsi</div>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <div class="text-[11px] text-slate-500">SE di bawah $H_0$ (untuk Uji Hipotesis Z):</div>
+                            <div class="font-mono text-xs text-slate-600 mt-0.5">$SE_0 = \sqrt{\frac{p_0(1-p_0)}{n}}$</div>
+                            <div id="ttm3-se0" class="text-lg font-bold text-indigo-900 mt-1">0.0730 (7.30%)</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200">
+                            <div class="text-[11px] text-slate-500">SE Estimasi Sampel (untuk Interval Kepercayaan):</div>
+                            <div class="font-mono text-xs text-slate-600 mt-0.5">$SE_{\hat{p}} = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$</div>
+                            <div id="ttm3-sehat" class="text-lg font-bold text-teal-700 mt-1">0.0680 (6.80%)</div>
+                        </div>
+                        <div class="text-[11px] text-slate-500">
+                            *Dengan Koreksi Populasi Terbatas (FPC = $\sqrt{\frac{N-n}{N-1}} = <span id="ttm3-fpc-factor">0.8697</span>$), $SE_{\text{FPC}} = <span id="ttm3-se-fpc">0.0592</span>$.
+                        </div>
+                    </div>
+
+            <!-- Bagian 4: Rancangan Sampling & Interval Kepercayaan 95% -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-teal-600 text-white text-xs rounded-lg">Bagian 4</span>
+                        Evaluasi Desain Sampling & Interval Kepercayaan 95% ($\alpha = 0.05$)
+                    </h2>
+                    <span class="text-xs font-medium text-slate-500">Bobot Rubrik: 20 Poin</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
+                    <!-- Evaluasi Desain Sampling & Bias -->
+                    <div class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5 text-xs text-slate-700">
+                        <div class="font-bold text-navy-900 uppercase">Evaluasi Desain & Potensi Bias</div>
+                        <p><strong>1. Metode Pemilihan:</strong> Simple Random Sampling (SRS) tanpa pengembalian dari kerangka $N = <span id="ttm4-N">120</span>$ desa unik. Setiap kombinasi 30 desa memiliki peluang terpilih yang sama.</p>
+                        <p><strong>2. Fraksi Sampel ($f = n/N$):</strong> $30 / <span id="ttm4-N2">120</span> = <span id="ttm4-frac" class="font-bold">25.00%</span>$. Karena fraksi sampel $&gt; 5\%$, secara teoretis populasi terbatas (FPC) mempersempit standar galat, namun standar konservatif tetap dilaporkan tanpa FPC.</p>
+                        <p><strong>3. Kemungkinan Bias & Keterbatasan:</strong>
+                            <br>• <em>Coverage Bias:</em> Jika dataset portal hanya mencakup kabupaten tertentu atau belum memperbarui pemekaran desa.
+                            <br>• <em>Measurement Bias:</em> Definisi "Ada internet" di tingkat desa bisa berarti sinyal seluler lemah di satu dusun saja, bukan merata di seluruh rumah tangga.
+                        </p>
+                    </div>
+
+                    <!-- Perbandingan Interval Kepercayaan 95% -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Wilson Score Interval (Direkomendasikan untuk proporsi mendekati 0 atau 1 / n=30) -->
+                            <div class="bg-teal-50/70 border-2 border-teal-600 p-4 rounded-xl">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase text-teal-800">Interval Wilson Score 95%</span>
+                                    <span class="px-2 py-0.5 bg-teal-600 text-white text-[10px] font-bold rounded-full">DIREKOMENDASIKAN</span>
+                                </div>
+                                <div id="ttm4-wilson-ci" class="text-xl font-extrabold text-navy-900 mt-2">[66.44% ; 92.66%]</div>
+                                <div id="ttm4-wilson-dec" class="text-xs font-mono text-slate-600 mt-0.5">[0.6644 ; 0.9266]</div>
+                                <p class="text-[11px] text-slate-600 mt-2">Lebih akurat untuk $n=30$ ketika $\hat{p}$ tinggi (&gt;0.80) karena tidak pernah melewati batas [0, 1] dan menjaga tingkat cakupan tetap dekat 95%.</p>
+                            </div>
+
+                            <!-- Wald Normal Interval (Standar Buku Teks) -->
+                            <div class="bg-slate-50 border border-slate-300 p-4 rounded-xl">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase text-slate-700">Interval Normal Wald 95%</span>
+                                    <span class="px-2 py-0.5 bg-slate-200 text-slate-700 text-[10px] font-bold rounded-full">RUMUS KLASIK</span>
+                                </div>
+                                <div id="ttm4-wald-ci" class="text-xl font-extrabold text-navy-900 mt-2">[70.00% ; 96.67%]</div>
+                                <div id="ttm4-wald-dec" class="text-xs font-mono text-slate-600 mt-0.5">$\hat{p} \pm 1.96 \cdot SE_{\hat{p}}$</div>
+                                <p class="text-[11px] text-slate-600 mt-2">Margin of Error ($MoE$) = $\pm <span id="ttm4-moe">13.34%</span>$. Rentan melampaui 100% jika $\hat{p}$ sangat mendekati 1.</p>
+                            </div>
+                        </div>
+
+                        <!-- Interpretasi Interval Kepercayaan -->
+                        <div class="bg-blue-50 border border-blue-200 p-3.5 rounded-xl text-xs text-navy-900">
+                            <strong>Interpretasi Interval Kepercayaan 95%:</strong> Dengan tingkat kepercayaan 95%, proporsi sesungguhnya desa/kelurahan di kerangka populasi Jawa Barat yang memiliki akses internet diperkirakan berada di antara <strong id="ttm4-interp-low">66.44%</strong> hingga <strong id="ttm4-interp-high">92.66%</strong> (berdasarkan metode Wilson Score).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: UJI HIPOTESIS PROPORSI SATU SAMPEL                 -->
+        <!-- ========================================================= -->
+        <div id="panel-ttm5" class="tab-panel hidden space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-navy-900 text-white text-xs rounded-lg">Bagian 5</span>
+                        Uji Hipotesis Proporsi Satu Sampel ($\alpha = 0.05$)
+                    </h2>
+                    <span class="text-xs font-medium text-slate-500">Bobot Rubrik: 20 Poin</span>
+                </div>
+
+                <!-- Langkah 1 & 2: Perumusan Hipotesis & Pemilihan Metode Uji -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase text-indigo-800 mb-2">Langkah 1: Rumusan Hipotesis (Ditetapkan Sebelum Sampel)</div>
+                        <div class="space-y-1.5 text-sm font-medium text-slate-800 bg-white p-3 rounded-lg border border-slate-200">
+                            <div id="ttm5-h0-text">• <strong>$H_0$:</strong> $p = 0.80$ (Proporsi desa dengan akses internet sama dengan 80.0%)</div>
+                            <div id="ttm5-h1-text">• <strong>$H_1$:</strong> $p \neq 0.80$ (Proporsi desa dengan akses internet berbeda dari 80.0%)</div>
+                            <div class="text-xs text-slate-500 pt-1">• Tingkat Signifikansi: $\alpha = 0.05$ | Target $p_0$: <span id="ttm5-basis-label" class="italic">Asumsi target simulasi latihan</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase text-indigo-800 mb-2">Langkah 2: Pemilihan Metode Uji yang Tepat</div>
+                        <div id="ttm5-method-box" class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200 leading-relaxed">
+                            <!-- Diisi dinamis sesuai nilai np0 dan n(1-p0) -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Langkah 3 & 4: Hasil Perhitungan Statistik Uji (Binomial Eksak & Pendekatan Normal Z) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    
+                    <!-- Uji Binomial Eksak (Wajib saat syarat normal kurang memadai) -->
+                    <div id="card-exact-test" class="p-5 rounded-xl border-2 border-teal-600 bg-teal-50/40">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-teal-800">Metode A: Uji Binomial Eksak (Exact Binomial Test)</span>
+                            <span id="badge-exact-rec" class="px-2 py-0.5 bg-teal-600 text-white text-[10px] font-bold rounded-full">METODE UTAMA</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 mt-3">
+                            <div class="bg-white p-3 rounded-lg border border-slate-200">
+                                <div class="text-[11px] text-slate-500">Jumlah Sukses ($X$)</div>
+                                <div id="ttm5-exact-x" class="text-lg font-bold text-navy-900">25 dari 30</div>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200">
+                                <div class="text-[11px] text-slate-500">Nilai-p Eksak (<em>p-value</em>)</div>
+                                <div id="ttm5-exact-p" class="text-lg font-extrabold text-teal-700">0.8190</div>
+                            </div>
+                        </div>
+                        <div id="ttm5-exact-decision" class="mt-3 text-xs font-semibold px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-800">
+                            Keputusan ($p \ge 0.05$): Gagal Tolak $H_0$
+                        </div>
+                    </div>
+
+                    <!-- Uji Z Proporsi Satu Sampel (Pendekatan Normal) -->
+                    <div id="card-z-test" class="p-5 rounded-xl border border-slate-300 bg-slate-50">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-slate-700">Metode B: Uji Z Satu Sampel (Pendekatan Normal)</span>
+                            <span id="badge-z-rec" class="px-2 py-0.5 bg-slate-200 text-slate-700 text-[10px] font-bold rounded-full">PEMBANDING</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 mt-3">
+                            <div class="bg-white p-3 rounded-lg border border-slate-200">
+                                <div class="text-[11px] text-slate-500">Statistik Uji $Z_{\text{hitung}}$</div>
+                                <div id="ttm5-z-stat" class="text-lg font-bold text-navy-900">0.4564</div>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200">
+                                <div class="text-[11px] text-slate-500">Nilai-p Normal (<em>p-value</em>)</div>
+                                <div id="ttm5-z-p" class="text-lg font-extrabold text-indigo-800">0.6481</div>
+                            </div>
+                        </div>
+                        <div id="ttm5-z-decision" class="mt-3 text-xs font-semibold px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-800">
+                            Nilai Kritis $Z_{\alpha} = \pm 1.9600$ • Gagal Tolak $H_0$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Langkah 5: Kesimpulan Bisnis & Kejujuran Batas Inferensi -->
+                <div class="mt-5 bg-navy-900 text-white p-5 rounded-xl space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-teal-300">
+                        <i class="fa-solid fa-briefcase mr-1.5"></i>Kesimpulan Statistik, Makna Bisnis & Kejujuran Batas Inferensi
+                    </div>
+                    <p id="ttm5-business-conclusion" class="text-sm text-slate-100 leading-relaxed">
+                        <!-- Diisi dinamis oleh JS -->
+                    </p>
+                    <p class="text-xs text-slate-300 border-t border-navy-800 pt-2 mt-2">
+                        <strong>Catatan Kejujuran Akademik:</strong> Hasil pengujian hipotesis ini merupakan bukti asosiasi statistik deskriptif-inferensial pada periode dan kerangka sampel yang didefinisikan, <strong>bukan bukti hubungan sebab-akibat (kausalitas)</strong> dan tidak dapat digeneralisasi ke luar wilayah/tahun dataset.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: KERANGKA 10 SLIDE PPT & RUBRIK PENILAIAN (100 POIN)-->
+        <!-- ========================================================= -->
+        <div id="panel-ppt" class="tab-panel hidden space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-file-powerpoint text-orange-600"></i> Draf Otomatis 10 Slide Presentasi Kelompok 2
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Seluruh angka di bawah ini telah disesuaikan otomatis dengan data dan hasil uji kelompok Anda. Siap disalin ke PowerPoint (durasi 10 menit).</p>
+                    </div>
+                    <button onclick="copyAllSlidesText()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5 shrink-0">
+                        <i class="fa-regular fa-copy"></i> Salin Seluruh Naskah 10 Slide
+                    </button>
+                </div>
+
+                <!-- Grid 10 Slide -->
+                <div id="slidesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                    <!-- Diisi otomatis oleh JS -->
+                </div>
+            </div>
+
+            <!-- Tabel Rubrik Penilaian 100 Poin -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-base font-bold text-navy-900 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-teal-600"></i> Checklist Kesesuaian Rubrik Penilaian Proyek (Total 100 Poin)
+                </h3>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs">
+                        <thead class="bg-slate-100 text-navy-900">
+                            <tr>
+                                <th class="px-4 py-2.5 text-left font-bold">Aspek Penilaian Rubrik</th>
+                                <th class="px-4 py-2.5 text-center font-bold">Bobot</th>
+                                <th class="px-4 py-2.5 text-left font-bold">Bukti Pemenuhan di Dashboard Ini</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td class="px-4 py-2.5 font-semibold">1. Mutu sumber internet, keterlacakan, & ketepatan populasi (Pengantar)</td>
+                                <td class="px-4 py-2.5 text-center font-bold">15</td>
+                                <td class="px-4 py-2.5 text-emerald-700"><i class="fa-solid fa-check mr-1"></i>Form metadata lengkap (lembaga, judul, tahun, URL, tanggal akses) + validasi $\ge 60$ unit unik tanpa baris total.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5 font-semibold">2. Statistik deskriptif, grafik, & pemahaman variabel (Ukuran Statistik)</td>
+                                <td class="px-4 py-2.5 text-center font-bold">15</td>
+                                <td class="px-4 py-2.5 text-emerald-700"><i class="fa-solid fa-check mr-1"></i>Tabel frekuensi Ada/Tidak, proporsi $\hat{p}$, grafik batang interaktif, serta larangan menghitung mean kode desa.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5 font-semibold">3. Distribusi, outlier, standard error, & asumsi (Normal & Sampling)</td>
+                                <td class="px-4 py-2.5 text-center font-bold">15</td>
+                                <td class="px-4 py-2.5 text-emerald-700"><i class="fa-solid fa-check mr-1"></i>Perhitungan $SE_0$ & $SE_{\hat{p}}$, pengecekan otomatis $np_0$ dan $n(1-p_0)$, serta penjelasan sebaran Bernoulli vs estimator $\hat{p}$.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5 font-semibold">4. Pengacakan, estimasi titik, & interval kepercayaan (Sampling & Estimasi)</td>
+                                <td class="px-4 py-2.5 text-center font-bold">20</td>
+                                <td class="px-4 py-2.5 text-emerald-700"><i class="fa-solid fa-check mr-1"></i>SRS tanpa pengembalian $n=30$ dengan seed tercatat, ekspor 30 ID, fraksi sampel $n/N$, serta CI 95% Wilson & Wald.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5 font-semibold">5. Hipotesis, metode uji tepat, & interpretasi nilai p (Uji Hipotesis)</td>
+                                <td class="px-4 py-2.5 text-center font-bold">20</td>
+                                <td class="px-4 py-2.5 text-emerald-700"><i class="fa-solid fa-check mr-1"></i>$H_0/H_1$ ditetapkan sebelum sampel, $\alpha=0.05$, Uji Binomial Eksak & Uji Z satu sampel lengkap dengan nilai-p.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5 font-semibold">6. Kesimpulan bisnis, kejujuran batas inferensi, & rekomendasi</td>
+                                <td class="px-4 py-2.5 text-center font-bold">5</td>
+                                <td class="px-4 py-2.5 text-emerald-700"><i class="fa-solid fa-check mr-1"></i>Interpretasi manajerial publik + disclaimer non-kausalitas & batasan generalisasi.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2.5 font-semibold">7. Presentasi, kerja sama, & kemampuan menjawab pertanyaan</td>
+                                <td class="px-4 py-2.5 text-center font-bold">10</td>
+                                <td class="px-4 py-2.5 text-slate-600"><i class="fa-solid fa-users mr-1"></i>Panduan 10 slide siap presentasi 10 menit + 5 menit tanya jawab seluruh anggota Kelompok 2.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>Dashboard Analitika Kelompok 2 • Tema Digital: Akses Internet Desa/Kelurahan Jawa Barat</div>
+            <div>Pastikan mengganti <em>Data Simulasi Latihan</em> dengan dataset asli BPS / Open Data Jabar sebelum pengumpulan tugas.</div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA STATISTIKA & INTERAKTIVITAS JAVASCRIPT             -->
+    <!-- ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. STATE GLOBAL APLIKASI
+        // ==========================================
+        let populationData = []; // Array objek: { idx, id, name, regency, statusStr, val (1 or 0) }
+        let sampleData = [];     // Array 30 objek terpilih dari populationData
+        let barChartInstance = null;
+
+        // Data simulasi latihan (120 desa nyata di Jawa Barat untuk demo struktur sebelum unggah CSV asli)
+        const SIMULATION_VILLAGES = [
+            ["3201012001","Desa Purasari","Kab. Bogor","Ada"],["3201012002","Desa Purwabakti","Kab. Bogor","Ada"],
+            ["3201012003","Desa Ciasmara","Kab. Bogor","Ada"],["3201012004","Desa Ciasihan","Kab. Bogor","Tidak"],
+            ["3201022001","Desa Gunungpicung","Kab. Bogor","Ada"],["3201022002","Desa Cibening","Kab. Bogor","Ada"],
+            ["3201032001","Desa Babakanmadang","Kab. Bogor","Ada"],["3201032002","Desa Cijayanti","Kab. Bogor","Ada"],
+            ["3202012001","Desa Cimaja","Kab. Sukabumi","Ada"],["3202012002","Desa Cikakak","Kab. Sukabumi","Ada"],
+            ["3202012003","Desa Ridogalih","Kab. Sukabumi","Tidak"],["3202012004","Desa Sirnarasa","Kab. Sukabumi","Tidak"],
+            ["3202022001","Desa Cisolok","Kab. Sukabumi","Ada"],["3202022002","Desa Karangpapak","Kab. Sukabumi","Ada"],
+            ["3202022003","Desa Cicadas","Kab. Sukabumi","Tidak"],["3202032001","Desa Saganten","Kab. Sukabumi","Tidak"],
+            ["3203012001","Desa Babakankaret","Kab. Cianjur","Ada"],["3203012002","Desa Limbangansari","Kab. Cianjur","Ada"],
+            ["3203012003","Desa Mekarsari","Kab. Cianjur","Ada"],["3203022001","Desa Sukamulya","Kab. Cianjur","Ada"],
+            ["3203022002","Desa Cibulakan","Kab. Cianjur","Ada"],["3203032001","Desa Sindangbarang","Kab. Cianjur","Ada"],
+            ["3203032002","Desa Jayagiri","Kab. Cianjur","Tidak"],["3203032003","Desa Talagasari","Kab. Cianjur","Tidak"],
+            ["3204012001","Desa Cileunyi Kulon","Kab. Bandung","Ada"],["3204012002","Desa Cileunyi Wetan","Kab. Bandung","Ada"],
+            ["3204012003","Desa Cimekar","Kab. Bandung","Ada"],["3204012004","Desa Cinunuk","Kab. Bandung","Ada"],
+            ["3204022001","Desa Bojongsoang","Kab. Bandung","Ada"],["3204022002","Desa Lengkong","Kab. Bandung","Ada"],
+            ["3204032001","Desa Ciwidey","Kab. Bandung","Ada"],["3204032002","Desa Panundaan","Kab. Bandung","Ada"],
+            ["3205012001","Desa Suci","Kab. Garut","Ada"],["3205012002","Desa Lebakjaya","Kab. Garut","Ada"],
+            ["3205022001","Desa Samarang","Kab. Garut","Ada"],["3205022002","Desa Cintaasih","Kab. Garut","Ada"],
+            ["3205032001","Desa Pameungpeuk","Kab. Garut","Ada"],["3205032002","Desa Mandalakasih","Kab. Garut","Tidak"],
+            ["3205042001","Desa Bungbulang","Kab. Garut","Tidak"],["3205042002","Desa Gunamekar","Kab. Garut","Tidak"],
+            ["3206012001","Desa Cipatujah","Kab. Tasikmalaya","Ada"],["3206012002","Desa Bantarkalong","Kab. Tasikmalaya","Ada"],
+            ["3206022001","Desa Singaparna","Kab. Tasikmalaya","Ada"],["3206022002","Desa Cikunir","Kab. Tasikmalaya","Ada"],
+            ["3206032001","Desa Salawu","Kab. Tasikmalaya","Ada"],["3206032002","Desa Tenjowaringin","Kab. Tasikmalaya","Tidak"],
+            ["3206042001","Desa Taraju","Kab. Tasikmalaya","Tidak"],["3206042002","Desa Banyuasih","Kab. Tasikmalaya","Ada"],
+            ["3207012001","Desa Imbanagara","Kab. Ciamis","Ada"],["3207012002","Desa Pawindan","Kab. Ciamis","Ada"],
+            ["3207022001","Desa Kawali","Kab. Ciamis","Ada"],["3207022002","Desa Winduraja","Kab. Ciamis","Ada"],
+            ["3207032001","Desa Panjalu","Kab. Ciamis","Ada"],["3207032002","Desa Hujungtiwu","Kab. Ciamis","Tidak"],
+            ["3208012001","Desa Kadugede","Kab. Kuningan","Ada"],["3208012002","Desa Babatan","Kab. Kuningan","Ada"],
+            ["3208022001","Desa Cilimus","Kab. Kuningan","Ada"],["3208022002","Desa Bojong","Kab. Kuningan","Ada"],
+            ["3208032001","Desa Subang","Kab. Kuningan","Tidak"],["3208032002","Desa Pamulihan","Kab. Kuningan","Tidak"],
+            ["3209012001","Desa Waled","Kab. Cirebon","Ada"],["3209012002","Desa Cibogo","Kab. Cirebon","Ada"],
+            ["3209022001","Desa Sumber","Kab. Cirebon","Ada"],["3209022002","Desa Pasalakan","Kab. Cirebon","Ada"],
+            ["3209032001","Desa Plered","Kab. Cirebon","Ada"],["3209032002","Desa Trusmi Kulon","Kab. Cirebon","Ada"],
+            ["3210012001","Desa Lemahsugih","Kab. Majalengka","Ada"],["3210012002","Desa Padarek","Kab. Majalengka","Tidak"],
+            ["3210022001","Desa Jatiwangi","Kab. Majalengka","Ada"],["3210022002","Desa Sutawangi","Kab. Majalengka","Ada"],
+            ["3210032001","Desa Kadipaten","Kab. Majalengka","Ada"],["3210032002","Desa Heuleut","Kab. Majalengka","Ada"],
+            ["3211012001","Desa Jatinangor","Kab. Sumedang","Ada"],["3211012002","Desa Hegarmanah","Kab. Sumedang","Ada"],
+            ["3211012003","Desa Cikeruh","Kab. Sumedang","Ada"],["3211022001","Desa Tanjungsari","Kab. Sumedang","Ada"],
+            ["3211032001","Desa Jatigede","Kab. Sumedang","Tidak"],["3211032002","Desa Jemah","Kab. Sumedang","Ada"],
+            ["3212012001","Desa Haurgeulis","Kab. Indramayu","Ada"],["3212012002","Desa Sukajati","Kab. Indramayu","Ada"],
+            ["3212022001","Desa Jatibarang","Kab. Indramayu","Ada"],["3212022002","Desa Bulak","Kab. Indramayu","Ada"],
+            ["3212032001","Desa Kandanghaur","Kab. Indramayu","Ada"],["3212032002","Desa Eretan Kulon","Kab. Indramayu","Tidak"],
+            ["3213012001","Desa Sagalaherang","Kab. Subang","Ada"],["3213012002","Desa Cicadas","Kab. Subang","Ada"],
+            ["3213022001","Desa Pamanukan","Kab. Subang","Ada"],["3213022002","Desa Mulyasari","Kab. Subang","Ada"],
+            ["3213032001","Desa Ciater","Kab. Subang","Ada"],["3213032002","Desa Cisaat","Kab. Subang","Tidak"],
+            ["3214012001","Desa Jatiluhur","Kab. Purwakarta","Ada"],["3214012002","Desa Bunder","Kab. Purwakarta","Ada"],
+            ["3214022001","Desa Plered","Kab. Purwakarta","Ada"],["3214022002","Desa Anjun","Kab. Purwakarta","Ada"],
+            ["3215012001","Desa Telukjambe","Kab. Karawang","Ada"],["3215012002","Desa Sukaluyu","Kab. Karawang","Ada"],
+            ["3215022001","Desa Rengasdengklok","Kab. Karawang","Ada"],["3215022002","Desa Amansari","Kab. Karawang","Ada"],
+            ["3216012001","Desa Tambun","Kab. Bekasi","Ada"],["3216012002","Desa Setiadarma","Kab. Bekasi","Ada"],
+            ["3216022001","Desa Cikarang Kota","Kab. Bekasi","Ada"],["3216022002","Desa Karangasih","Kab. Bekasi","Ada"],
+            ["3217012001","Desa Lembang","Kab. Bandung Barat","Ada"],["3217012002","Desa Jayagiri","Kab. Bandung Barat","Ada"],
+            ["3217022001","Desa Padalarang","Kab. Bandung Barat","Ada"],["3217022002","Desa Kertamulya","Kab. Bandung Barat","Ada"],
+            ["3217032001","Desa Gununghalu","Kab. Bandung Barat","Tidak"],["3217032002","Desa Sirnajaya","Kab. Bandung Barat","Tidak"],
+            ["3218012001","Desa Parigi","Kab. Pangandaran","Ada"],["3218012002","Desa Karangjaladri","Kab. Pangandaran","Ada"],
+            ["3218022001","Desa Pangandaran","Kab. Pangandaran","Ada"],["3218022002","Desa Pananjung","Kab. Pangandaran","Ada"],
+            ["3273011001","Kel. Sukaraja","Kota Bandung","Ada"],["3273021001","Kel. Dago","Kota Bandung","Ada"],
+            ["3271011001","Kel. Baranangsiang","Kota Bogor","Ada"],["3275011001","Kel. Margahayu","Kota Bekasi","Ada"],
+            ["3276011001","Kel. Pancoran Mas","Kota Depok","Ada"],["3277011001","Kel. Cibabat","Kota Cimahi","Ada"],
+            ["3278011001","Kel. Kahuripan","Kota Tasikmalaya","Ada"],["3279011001","Kel. Banjar","Kota Banjar","Ada"]
+        ];
+
+        // ==========================================
+        // 2. FUNGSI NOTIFIKASI TOAST & NAVIGASI TAB
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                warning: 'bg-amber-700 text-white border-amber-500',
+                error: 'bg-rose-800 text-white border-rose-600',
+                info: 'bg-navy-900 text-white border-navy-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            if (tabId === 'ttm12' && barChartInstance) {
+                barChartInstance.resize();
+            }
+        }
+
+        // ==========================================
+        // 3. PARSING, VALIDASI DATA & DATA SIMULASI
+        // ==========================================
+        function loadSimulationData() {
+            const csvLines = ["Kode_Desa,Nama_Desa,Kabupaten_Kota,Status_Internet"];
+            SIMULATION_VILLAGES.forEach(row => csvLines.push(row.join(", ")));
+            document.getElementById('rawDataInput').value = csvLines.join("\n");
+            
+            document.getElementById('metaSourceType').value = 'simulasi';
+            document.getElementById('metaInstitution').value = 'Dinas Komunikasi dan Informatika Provinsi Jawa Barat (Simulasi Struktur Open Data Jabar)';
+            document.getElementById('metaTitle').value = 'Status Akses Internet Desa/Kelurahan di Provinsi Jawa Barat [DATA SIMULASI LATIHAN]';
+            
+            parseAndValidateUserInput(true);
+            showToast('Data Simulasi Latihan (120 desa Jawa Barat) berhasil dimuat.', 'warning');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('rawDataInput').value = e.target.result;
+                document.getElementById('metaSourceType').value = 'resmi';
+                parseAndValidateUserInput(false);
+                showToast(`File "${file.name}" berhasil dibaca dan divalidasi.`, 'success');
+            };
+            reader.readAsText(file);
+        }
+
+        function parseAndValidateUserInput(silent = false) {
+            const rawText = document.getElementById('rawDataInput').value.trim();
+            if (!rawText) {
+                showToast('Area data masih kosong. Silakan tempel CSV atau muat data simulasi.', 'error');
+                return;
+            }
+
+            const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+            const parsed = [];
+            const seenIds = new Set();
+            let duplicateCount = 0;
+            let totalRowSkipped = 0;
+            let invalidRowSkipped = 0;
+
+            lines.forEach((line, index) => {
+                // Deteksi pemisah: tab, titik koma, atau koma
+                let delimiter = ',';
+                if (line.includes('\t')) delimiter = '\t';
+                else if (line.includes(';')) delimiter = ';';
+
+                const parts = line.split(delimiter).map(p => p.trim().replace(/^["']|["']$/g, ''));
+                if (parts.length < 2) {
+                    invalidRowSkipped++;
+                    return;
+                }
+
+                // Lewati baris header jika terdeteksi
+                const firstColLower = parts[0].toLowerCase();
+                const lastColLower = parts[parts.length - 1].toLowerCase();
+                if (index === 0 && (firstColLower.includes('kode') || firstColLower.includes('id') || lastColLower.includes('status') || lastColLower.includes('internet'))) {
+                    return;
+                }
+
+                // Tolak baris Total / Jumlah / Subtotal sesuai aturan rubrik
+                const joinedLower = line.toLowerCase();
+                if (joinedLower.includes('total') || joinedLower.includes('jumlah') || joinedLower.includes('subtotal') || joinedLower.includes('rekap')) {
+                    totalRowSkipped++;
+                    return;
+                }
+
+                // Ekstrak kolom: dukung 4 kolom (Kode, Nama, Kab, Status) atau 3 kolom (Kode, Nama, Status) atau 2 kolom (Nama, Status)
+                let id = '', name = '', regency = 'Jawa Barat', statusRaw = '';
+                if (parts.length >= 4) {
+                    id = parts[0];
+                    name = parts[1];
+                    regency = parts[2];
+                    statusRaw = parts[3];
+                } else if (parts.length === 3) {
+                    id = parts[0];
+                    name = parts[1];
+                    statusRaw = parts[2];
+                } else {
+                    id = `UNIT-${index + 1}`;
+                    name = parts[0];
+                    statusRaw = parts[1];
+                }
+
+                // Normalisasi status biner (Ada = 1, Tidak = 0)
+                const sLower = statusRaw.toLowerCase();
+                let val = null;
+                let statusLabel = '';
+                if (['ada', 'ya', 'yes', '1', 'tersedia', 'terjangkau', 'aktif', 'true'].includes(sLower)) {
+                    val = 1;
+                    statusLabel = 'Ada';
+                } else if (['tidak', 'tidak ada', 'no', '0', 'belum', 'belum ada', 'tidak tersedia', 'false'].includes(sLower)) {
+                    val = 0;
+                    statusLabel = 'Tidak';
+                } else {
+                    invalidRowSkipped++;
+                    return;
+                }
+
+                // Cek duplikasi ID/Nama unik
+                const uniqueKey = `${id.toLowerCase()}|${name.toLowerCase()}`;
+                if (seenIds.has(uniqueKey)) {
+                    duplicateCount++;
+                    return;
+                }
+                seenIds.add(uniqueKey);
+
+                parsed.push({
+                    idx: parsed.length + 1,
+                    id: id,
+                    name: name,
+                    regency: regency,
+                    statusStr: statusLabel,
+                    val: val
+                });
+            });
+
+            if (parsed.length < 30) {
+                showToast(`Data valid hanya ${parsed.length} baris. Minimal dibutuhkan 30 baris untuk sampel (syarat tugas minimal 60 baris).`, 'error');
+                return;
+            }
+
+            populationData = parsed;
+
+            // Tampilkan status validasi
+            const feedbackEl = document.getElementById('validationFeedback');
+            let statusMsg = `<i class="fa-solid fa-circle-check"></i> <strong>${populationData.length}</strong> unit desa/kelurahan unik valid.`;
+            if (duplicateCount > 0 || totalRowSkipped > 0 || invalidRowSkipped > 0) {
+                statusMsg += ` (Dibersihkan: ${duplicateCount} duplikat, ${totalRowSkipped} baris total, ${invalidRowSkipped} tidak valid).`;
+            }
+            if (populationData.length < 60) {
+                feedbackEl.className = 'text-xs font-semibold text-amber-700';
+                statusMsg += ` <span class="underline">Peringatan: N &lt; 60 (aturan tugas minimal 60 unit unik)!</span>`;
+            } else if (populationData.length < 100) {
+                feedbackEl.className = 'text-xs font-medium text-emerald-700';
+                statusMsg += ` (Memenuhi minimal 60, disarankan &gt;100).`;
+            } else {
+                feedbackEl.className = 'text-xs font-medium text-emerald-700';
+                statusMsg += ` (Sangat baik, &gt;100 unit observasi).`;
+            }
+            feedbackEl.innerHTML = statusMsg;
+
+            // Lakukan pengacakan sampel n = 30
+            drawRandomSample(false, true);
+            if (!silent) {
+                showToast(`Berhasil memvalidasi ${populationData.length} unit & menarik 30 sampel acak.`, 'success');
+            }
+        }
+
+        // ==========================================
+        // 4. PENGACAKAN SAMPEL SEDERHANA TANPA PENGEMBALIAN (SEEDED PRNG)
+        // ==========================================
+        function hashSeed(str) {
+            let h = 1779033703 ^ str.length;
+            for (let i = 0; i < str.length; i++) {
+                h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+                h = h << 13 | h >>> 19;
+            }
+            return function() {
+                h = Math.imul(h ^ (h >>> 16), 2246822507);
+                h = Math.imul(h ^ (h >>> 13), 3266489909);
+                return (h ^= h >>> 16) >>> 0;
+            };
+        }
+
+        function mulberry32(a) {
+            return function() {
+                let t = a += 0x6D2B79F5;
+                t = Math.imul(t ^ t >>> 15, t | 1);
+                t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function drawRandomSample(generateNewSeed = false, silent = false) {
+            if (populationData.length < 30) return;
+
+            if (generateNewSeed) {
+                const randNum = Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('randomSeedInput').value = `KLP2-SRS-${randNum}`;
+            }
+
+            const seedStr = document.getElementById('randomSeedInput').value.trim() || 'KELOMPOK2-DEFAULT';
+            document.getElementById('activeSeedDisplay').textContent = seedStr;
+            document.getElementById('sampleFrameCount').textContent = populationData.length;
+
+            // Fisher-Yates Shuffle tanpa pengembalian menggunakan seeded PRNG
+            const seedGen = hashSeed(seedStr);
+            const rand = mulberry32(seedGen());
+            const copyArray = [...populationData];
+
+            for (let i = copyArray.length - 1; i > 0; i--) {
+                const j = Math.floor(rand() * (i + 1));
+                [copyArray[i], copyArray[j]] = [copyArray[j], copyArray[i]];
+            }
+
+            // Ambil n = 30 pertama (tanpa pengembalian)
+            sampleData = copyArray.slice(0, 30);
+
+            renderSampleTable();
+            recalculateAll();
+
+            if (!silent) {
+                showToast(`30 sampel acak baru berhasil ditarik menggunakan Seed "${seedStr}".`, 'info');
+            }
+        }
+
+        function renderSampleTable() {
+            const tbody = document.getElementById('sampleTableBody');
+            tbody.innerHTML = '';
+            sampleData.forEach((item, index) => {
+                const badgeClass = item.val === 1
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-100 text-rose-800 border-rose-200';
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="px-3 py-2 font-bold text-navy-900">${index + 1}</td>
+                    <td class="px-3 py-2 text-slate-500">#${item.idx}</td>
+                    <td class="px-3 py-2 font-mono text-slate-700">${item.id}</td>
+                    <td class="px-3 py-2 font-medium text-slate-800">${item.name}</td>
+                    <td class="px-3 py-2 text-slate-600">${item.regency}</td>
+                    <td class="px-3 py-2 text-center">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">${item.statusStr}</span>
+                    </td>
+                    <td class="px-3 py-2 text-center font-mono font-bold text-slate-700">${item.val}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==========================================
+        // 5. FUNGSI MATEMATIKA STATISTIKA (NORMAL & BINOMIAL EKSAK)
+        // ==========================================
+        // Fungsi distribusi kumulatif Normal Standar Phi(z) - Aproksimasi Abramowitz & Stegun (akurasi < 1.5e-7)
+        function normalCDF(z) {
+            const sign = z < 0 ? -1 : 1;
+            const x = Math.abs(z) / Math.sqrt(2);
+            const t = 1 / (1 + 0.3275911 * x);
+            const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+            const erf = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+            return 0.5 * (1 + sign * erf);
+        }
+
+        // Log-faktorial untuk probabilitas binomial akurat tanpa overflow
+        function logFactorial(n) {
+            let res = 0;
+            for (let i = 2; i <= n; i++) res += Math.log(i);
+            return res;
+        }
+
+        // PMF Binomial P(X = k | n, p)
+        function binomialPMF(k, n, p) {
+            if (p === 0) return k === 0 ? 1 : 0;
+            if (p === 1) return k === n ? 1 : 0;
+            const logComb = logFactorial(n) - logFactorial(k) - logFactorial(n - k);
+            const logProb = logComb + k * Math.log(p) + (n - k) * Math.log(1 - p);
+            return Math.exp(logProb);
+        }
+
+        // Uji Binomial Eksak Satu Sampel (sesuai metode R binom.test / Clopper-Pearson)
+        function exactBinomialTest(x, n, p0, alternative) {
+            const pObs = binomialPMF(x, n, p0);
+            if (alternative === 'greater') {
+                let pVal = 0;
+                for (let k = x; k <= n; k++) pVal += binomialPMF(k, n, p0);
+                return Math.min(1, pVal);
+            } else if (alternative === 'less') {
+                let pVal = 0;
+                for (let k = 0; k <= x; k++) pVal += binomialPMF(k, n, p0);
+                return Math.min(1, pVal);
+            } else {
+                // Dua arah: jumlahkan semua P(X=k) <= P(X=x) + toleransi numerik kecil
+                let pVal = 0;
+                for (let k = 0; k <= n; k++) {
+                    const pk = binomialPMF(k, n, p0);
+                    if (pk <= pObs + 1e-12) {
+                        pVal += pk;
+                    }
+                }
+                return Math.min(1, pVal);
+            }
+        }
+
+        // ==========================================
+        // 6. KALKULASI UTAMA TTM 1 - 5 & RENDER UI
+        // ==========================================
+        function updateMetadataAndRecalc() {
+            recalculateAll();
+        }
+
+        function recalculateAll() {
+            if (sampleData.length === 0) return;
+
+            const N = populationData.length;
+            const n = sampleData.length; // 30
+            const x = sampleData.reduce((acc, item) => acc + item.val, 0);
+            const notX = n - x;
+            const pHat = x / n;
+
+            // Populasi statistik
+            const popAda = populationData.reduce((acc, item) => acc + item.val, 0);
+            const popPropAda = popAda / N;
+
+            // Input Parameter Hipotesis
+            let p0 = parseFloat(document.getElementById('inputP0').value);
+            if (isNaN(p0) || p0 <= 0.001 || p0 >= 0.999) p0 = 0.80;
+            document.getElementById('p0PercentHint').textContent = `= ${(p0 * 100).toFixed(1)}%`;
+
+            const h1Dir = document.getElementById('inputH1Dir').value; // 'two', 'greater', 'less'
+            const p0Basis = document.getElementById('inputP0Basis').value;
+
+            // Metadata
+            const sourceType = document.getElementById('metaSourceType').value;
+            const institution = document.getElementById('metaInstitution').value;
+            const datasetTitle = document.getElementById('metaTitle').value;
+            const year = document.getElementById('metaYear').value;
+            const accessDate = document.getElementById('metaAccessDate').value || new Date().toISOString().split('T')[0];
+            const url = document.getElementById('metaUrl').value;
+            const seedStr = document.getElementById('randomSeedInput').value;
+
+            // Update Banner Status Data (Simulasi vs Resmi)
+            const banner = document.getElementById('dataModeBanner');
+            const bannerTitle = document.getElementById('dataModeTitle');
+            const bannerSub = document.getElementById('dataModeSubtitle');
+            if (sourceType === 'simulasi') {
+                banner.className = 'bg-amber-500/20 border border-amber-400/50 rounded-xl px-4 py-2.5 flex items-center gap-3';
+                bannerTitle.className = 'text-xs font-bold uppercase tracking-wider text-amber-300';
+                bannerTitle.innerHTML = '<i class="fa-solid fa-flask mr-1"></i>Mode: Data Simulasi Latihan';
+                bannerSub.textContent = 'Bukan data resmi pemerintah — ganti dengan CSV asli sebelum dikumpulkan';
+            } else {
+                banner.className = 'bg-emerald-500/20 border border-emerald-400/50 rounded-xl px-4 py-2.5 flex items-center gap-3';
+                bannerTitle.className = 'text-xs font-bold uppercase tracking-wider text-emerald-300';
+                bannerTitle.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Mode: Data Resmi Pemerintah';
+                bannerSub.textContent = `${institution} (Tahun ${year})`;
+            }
+
+            // --- TTM 3: Standard Error & Pemeriksaan Syarat Normal ---
+            const se0 = Math.sqrt((p0 * (1 - p0)) / n);
+            const seHat = Math.sqrt((pHat * (1 - pHat)) / n);
+            const fpcFactor = Math.sqrt((N - n) / (N - 1));
+            const seFpc = seHat * fpcFactor;
+
+            const np0 = n * p0;
+            const nq0 = n * (1 - p0);
+            const isNormalStrict = (np0 >= 10 && nq0 >= 10);
+            const isNormalModerate = (np0 >= 5 && nq0 >= 5);
+
+            // --- TTM 4: Interval Kepercayaan 95% (z = 1.95996) ---
+            const zCrit95 = 1.959963984540054;
+            // Wald CI
+            const moeWald = zCrit95 * seHat;
+            const waldLow = Math.max(0, pHat - moeWald);
+            const waldHigh = Math.min(1, pHat + moeWald);
+
+            // Wilson Score CI
+            const z2 = zCrit95 * zCrit95;
+            const denom = 1 + z2 / n;
+            const center = (pHat + z2 / (2 * n)) / denom;
+            const halfWidth = (zCrit95 * Math.sqrt((pHat * (1 - pHat) + z2 / (4 * n)) / n)) / denom;
+            const wilsonLow = Math.max(0, center - halfWidth);
+            const wilsonHigh = Math.min(1, center + halfWidth);
+
+            // --- TTM 5: Uji Hipotesis (Z Satu Sampel & Binomial Eksak) ---
+            const zStat = (pHat - p0) / se0;
+            let pValZ = 1;
+            let h1Symbol = '\\neq';
+            let h1Words = 'berbeda dari';
+            let zCritText = '\\pm 1.9600';
+
+            if (h1Dir === 'two') {
+                pValZ = 2 * (1 - normalCDF(Math.abs(zStat)));
+                h1Symbol = '\\neq';
+                h1Words = 'berbeda dari';
+                zCritText = '±1.9600';
+            } else if (h1Dir === 'greater') {
+                pValZ = 1 - normalCDF(zStat);
+                h1Symbol = '>';
+                h1Words = 'lebih tinggi dari';
+                zCritText = '+1.6449';
+            } else {
+                pValZ = normalCDF(zStat);
+                h1Symbol = '<';
+                h1Words = 'lebih rendah dari';
+                zCritText = '-1.6449';
+            }
+
+            const pValExact = exactBinomialTest(x, n, p0, h1Dir);
+
+            // Tentukan metode utama berdasarkan kecukupan syarat normal (np0 >= 10 dan n(1-p0) >= 10)
+            const primaryPVal = isNormalStrict ? pValZ : pValExact;
+            const primaryMethodName = isNormalStrict ? 'Uji Z Proporsi Satu Sampel' : 'Uji Binomial Eksak';
+            const rejectH0 = primaryPVal < 0.05;
+
+            // --- UPDATE KPI GLOBAL ---
+            document.getElementById('kpi-N').textContent = N;
+            const kpiNStatus = document.getElementById('kpi-N-status');
+            if (N >= 60) {
+                kpiNStatus.className = 'text-xs text-emerald-600 font-medium mt-0.5';
+                kpiNStatus.innerHTML = `<i class="fa-solid fa-check-circle"></i> Memenuhi syarat (≥ 60)`;
+            } else {
+                kpiNStatus.className = 'text-xs text-amber-600 font-semibold mt-0.5';
+                kpiNStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Kurang dari 60 unit!`;
+            }
+
+            document.getElementById('kpi-n').textContent = n;
+            document.getElementById('kpi-fpc').textContent = `Fraksi sampel n/N: ${((n / N) * 100).toFixed(1)}%`;
+            document.getElementById('kpi-phat').textContent = `${(pHat * 100).toFixed(2)}%`;
+            document.getElementById('kpi-counts').textContent = `${x} Ada • ${notX} Tidak Ada`;
+            document.getElementById('kpi-p0').textContent = `${(p0 * 100).toFixed(2)}%`;
+            
+            const dirLabelMap = { two: 'Dua Arah (p ≠ p0)', greater: 'Kanan (p > p0)', less: 'Kiri (p < p0)' };
+            document.getElementById('kpi-h1dir').textContent = `Uji: ${dirLabelMap[h1Dir]}`;
+
+            const kpiDecEl = document.getElementById('kpi-decision');
+            kpiDecEl.textContent = rejectH0 ? 'Tolak H0 (Signifikan)' : 'Gagal Tolak H0';
+            kpiDecEl.className = rejectH0 ? 'text-base sm:text-lg font-bold text-rose-700 mt-1' : 'text-base sm:text-lg font-bold text-emerald-700 mt-1';
+            document.getElementById('kpi-pvalue').textContent = `p-eksak: ${pValExact.toFixed(4)} | p-Z: ${pValZ.toFixed(4)}`;
+
+            // --- UPDATE TTM 1 ---
+            document.getElementById('ttm1-p0-text').textContent = `${(p0 * 100).toFixed(1)}%`;
+            document.getElementById('ttm1-year').textContent = year;
+            document.getElementById('ttm1-N').textContent = N;
+            document.getElementById('ttm1-p0-val').textContent = p0.toFixed(2);
+            document.getElementById('ttm1-phat-val').textContent = `${pHat.toFixed(4)} (${(pHat * 100).toFixed(2)}%)`;
+            document.getElementById('ttm1-source').textContent = `${institution} — "${datasetTitle}"`;
+            document.getElementById('ttm1-url').textContent = url;
+            document.getElementById('ttm1-date').textContent = accessDate;
+
+            // --- UPDATE STATISTIK DESKRIPTIF ---
+            document.getElementById('desc-count-ada').textContent = x;
+            document.getElementById('desc-prop-ada').textContent = `${(pHat * 100).toFixed(2)}% (${pHat.toFixed(4)})`;
+            document.getElementById('desc-pop-ada').textContent = `${(popPropAda * 100).toFixed(2)}%`;
+// ... existing code ... -->
+            updateBarChart(x, notX, popAda, N - popAda);
+
+            // --- UPDATE DISTRIBUSI & STANDARD ERROR ---
+            document.getElementById('ttm3-se0').textContent = `${se0.toFixed(4)} (${(se0 * 100).toFixed(2)}%)`;
+            document.getElementById('ttm3-sehat').textContent = `${seHat.toFixed(4)} (${(seHat * 100).toFixed(2)}%)`;
+            document.getElementById('ttm3-fpc-factor').textContent = fpcFactor.toFixed(4);
+            document.getElementById('ttm3-se-fpc').textContent = seFpc.toFixed(4);
+// ... existing code ... -->
+            const normNoteEl = document.getElementById('ttm3-normality-note');
+            if (isNormalStrict) {
+                normNoteEl.innerHTML = `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-check-circle mr-1"></i>Asumsi Normal Memadai:</span> Karena $np_0 = ${np0.toFixed(1)} \\ge 10$ dan $n(1-p_0) = ${nq0.toFixed(1)} \\ge 10$, pendekatan distribusi Normal (Uji Z) sah digunakan, dan tetap dikonfirmasi dengan Uji Binomial Eksak.`;
+            } else {
+                normNoteEl.innerHTML = `<span class="text-amber-700 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Asumsi Normal Kurang Memadai:</span> Karena salah satu nilai ($np_0 = ${np0.toFixed(1)}$ atau $n(1-p_0) = ${nq0.toFixed(1)}$) bernilai <strong>&lt; 10</strong> pada $n=30$, distribusi sampling bersifat miring (<em>skewed</em>). Sesuai aturan tugas, <strong>Uji Binomial Eksak</strong> wajib diutamakan dibanding Uji Z!`;
+            }
+
+            // --- UPDATE INTERVAL KEPERCAYAAN 95% ---
+            document.getElementById('ttm4-N').textContent = N;
+            document.getElementById('ttm4-N2').textContent = N;
+            document.getElementById('ttm4-frac').textContent = `${((n / N) * 100).toFixed(2)}%`;
+// ... existing code ... -->
+            document.getElementById('ttm4-interp-low').textContent = `${(wilsonLow * 100).toFixed(2)}%`;
+            document.getElementById('ttm4-interp-high').textContent = `${(wilsonHigh * 100).toFixed(2)}%`;
+
+            // --- UPDATE UJI HIPOTESIS ---
+            const h1SignUnicode = h1Dir === 'two' ? '≠' : (h1Dir === 'greater' ? '>' : '<');
+            document.getElementById('ttm5-h0-text').innerHTML = `• <strong>H₀:</strong> p = ${p0.toFixed(2)} (Proporsi desa/kelurahan dengan akses internet sama dengan ${(p0 * 100).toFixed(1)}%)`;
+// ... existing code ... -->
+                {
+                    num: 'Slide 2',
+                    title: 'Masalah Bisnis & Definisi Data',
+                    content: `• Masalah Bisnis: Mengukur apakah pemerataan akses internet tingkat desa/kelurahan di Jawa Barat telah mencapai sasaran ${(d.p0 * 100).toFixed(1)}% sebagai fondasi ekonomi digital.\n• Unit Analisis: 1 baris = 1 Desa/Kelurahan.\n• Variabel Terukur: Status akses internet (Biner: Ada = 1, Tidak = 0).\n• Parameter Populasi (p): Proporsi sesungguhnya desa berakses internet.\n• Statistik Sampel (p̂): Proporsi pada sampel acak n = 30.`
+                },
+                {
+                    num: 'Slide 3',
+                    title: 'Populasi, Kerangka & Pengambilan Sampel',
+                    content: `• Populasi & Kerangka (N): ${d.N} desa/kelurahan unik valid di Jawa Barat tahun ${d.year} (telah dibersihkan dari duplikasi & baris total).\n• Metode Sampling: Simple Random Sampling (SRS) tanpa pengembalian sebanyak n = 30 unit (fraksi sampel n/N = ${((d.n/d.N)*100).toFixed(1)}%).\n• Jejak Pengacakan: Algoritma Fisher-Yates dengan Seed "${d.seedStr}" (30 ID terpilih terlampir di Excel).`
+                },
+                {
+                    num: 'Slide 4',
+                    title: 'Statistik Deskriptif Sampel',
+                    content: `• Ukuran Sampel (n): ${d.n} desa/kelurahan.\n• Frekuensi "Ada Akses Internet" (1): ${d.x} desa → Proporsi Sampel (p̂) = ${(d.pHat * 100).toFixed(2)}% (${d.pHat.toFixed(4)}).\n• Frekuensi "Tidak Ada Akses" (0): ${d.notX} desa → Proporsi (1 - p̂) = ${((1 - d.pHat) * 100).toFixed(2)}%.\n• Modus Kategori: ${d.x >= d.notX ? 'Ada Akses Internet' : 'Tidak Ada Akses Internet'}.`
+                },
+                {
+                    num: 'Slide 5',
+                    title: 'Visualisasi Grafik & Pemeriksaan Distribusi',
+                    content: `• [Tempel Grafik Batang Frekuensi Ada vs Tidak dari Tab 2]\n• Sebaran Pengamatan (Xᵢ): Distribusi Bernoulli(p), hanya bernilai diskrit 0 atau 1.\n• Sebaran Estimator (p̂): Distribusi sampling proporsi.\n• Pengecekan Syarat Normal: np₀ = ${d.np0.toFixed(2)} dan n(1-p₀) = ${d.nq0.toFixed(2)}. ${d.isNormalStrict ? 'Keduanya ≥ 10 (Pendekatan Normal memadai).' : 'Ada nilai < 10 sehingga distribusi miring; Uji Binomial Eksak diutamakan.'}`
+                },
+                {
+                    num: 'Slide 6',
+                    title: 'Standard Error & Interval Kepercayaan 95%',
+                    content: `• Standard Error di bawah H₀ (SE₀): ${d.se0.toFixed(4)} (${(d.se0 * 100).toFixed(2)}%).\n• Standard Error Estimasi (SE_p̂): ${d.seHat.toFixed(4)} (${(d.seHat * 100).toFixed(2)}%).\n• Interval Kepercayaan 95% (Wilson Score - Direkomendasikan): [${(d.wilsonLow * 100).toFixed(2)}% ; ${(d.wilsonHigh * 100).toFixed(2)}%].\n• Interval Kepercayaan 95% (Normal Wald): [${(d.waldLow * 100).toFixed(2)}% ; ${(d.waldHigh * 100).toFixed(2)}%].`
+                },
+                {
+                    num: 'Slide 7',
+                    title: 'Perumusan Hipotesis & Hasil Uji',
+                    content: `• Hipotesis (ditetapkan sebelum melihat sampel): H₀: p = ${d.p0.toFixed(2)} vs H₁: p ${d.h1SignUnicode} ${d.p0.toFixed(2)} (α = 0,05).\n• Dasar p₀: ${d.p0Basis}.\n• Hasil Uji Binomial Eksak: p-value = ${d.pValExact.toFixed(4)}.\n• Hasil Uji Z Satu Sampel: Z = ${d.zStat.toFixed(4)}, p-value = ${d.pValZ.toFixed(4)}.\n• Keputusan (${d.primaryMethodName}): ${d.rejectH0 ? 'TOLAK H₀ (p < 0,05)' : 'GAGAL TOLAK H₀ (p ≥ 0,05)'}.`
+                },
+                {
+                    num: 'Slide 8',
+                    title: 'Makna Bisnis & Rekomendasi Kebijakan',
+                    content: d.rejectH0
+                        ? `• Proporsi desa berakses internet (${(d.pHat * 100).toFixed(2)}%) terbukti secara statistik ${d.h1Words} sasaran ${(d.p0 * 100).toFixed(1)}%.\n• Rekomendasi: Alokasikan anggaran infrastruktur telekomunikasi secara terarah pada desa-desa terpencil yang masih berstatus "Tidak" (${d.notX} desa dalam sampel) agar kesenjangan digital antarwilayah menyempit.`
+                        : `• Belum cukup bukti statistik bahwa proporsi desa berakses internet berbeda dari target ${(d.p0 * 100).toFixed(1)}% (p-value = ${d.primaryPVal.toFixed(4)} ≥ 0,05).\n• Rekomendasi: Pemerintah daerah perlu mempertahankan program pemeliharaan BTS/serat optik dan memverifikasi kualitas koneksi di ${d.notX} desa sampel yang belum terlayani.`
+                },
+                {
+                    num: 'Slide 9',
+                    title: 'Keterbatasan Studi & Kejujuran Batas Inferensi',
+                    content: `• Bukan Bukti Kausalitas: Pengujian hanya menilai proporsi capaian, bukan faktor penyebab ada/tidaknya internet.\n• Batas Generalisasi: Hasil hanya berlaku untuk kerangka populasi N = ${d.N} desa pada tahun ${d.year}, tidak otomatis berlaku untuk tahun lain atau provinsi lain.\n• Bias Pengukuran: Status biner "Ada/Tidak" belum mencerminkan kecepatan bandwidth atau pemerataan akses hingga tingkat rumah tangga.`
+                },
+                {
+                    num: 'Slide 10',
+                    title: 'Penutup & Lampiran 30 ID Sampel',
+                    content: `• Kesimpulan Utama: Estimasi titik p̂ = ${(d.pHat * 100).toFixed(2)}% (CI 95%: ${(d.wilsonLow * 100).toFixed(2)}%–${(d.wilsonHigh * 100).toFixed(2)}%), keputusan uji: ${d.rejectH0 ? 'Tolak H₀' : 'Gagal Tolak H₀'}.\n• Lampiran Bukti: File data asli, Excel berisi data bersih + daftar 30 ID sampel (Seed: ${d.seedStr}) + rumus perhitungan telah disiapkan.\n• Terima Kasih — Sesi Tanya Jawab (5 Menit).`
+                }
+            ];
+
+            const container = document.getElementById('slidesContainer');
+            container.innerHTML = '';
+            slides.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 bg-navy-900 text-white text-[11px] font-bold rounded-md">${s.num}</span>
+                            <span class="text-xs font-bold text-teal-700">${s.title}</span>
+                        </div>
+                        <pre class="whitespace-pre-wrap font-sans text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-lg border border-slate-200">${s.content}</pre>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 9. EKSPOR & SALIN UNTUK EXCEL / POWERPOINT
+        // ==========================================
+        function copyToClipboardFallback(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('Gagal menyalin otomatis. Silakan blok teks secara manual.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copySampleTable() {
+            const rows = ["No_Sampel\tNo_Urut_Kerangka\tID_Kode_Desa\tNama_Desa\tKabupaten_Kota\tStatus_Internet\tKode_Biner"];
+            sampleData.forEach((item, i) => {
+                rows.push(`${i + 1}\t${item.idx}\t${item.id}\t${item.name}\t${item.regency}\t${item.statusStr}\t${item.val}`);
+            });
+            copyToClipboardFallback(rows.join('\n'), 'Tabel 30 sampel berhasil disalin! Siap di-paste langsung ke Excel.');
+        }
+
+        function downloadSampleCSV() {
+            const seedStr = document.getElementById('randomSeedInput').value.trim();
+            const rows = [
+                `# Sampel Acak Sederhana Tanpa Pengembalian (n=30) - Kelompok 2`,
+                `# Seed Pengacakan: ${seedStr} | Ukuran Kerangka Populasi (N): ${populationData.length}`,
+                "No_Sampel,No_Urut_Kerangka,ID_Kode_Desa,Nama_Desa,Kabupaten_Kota,Status_Internet,Kode_Biner"
+            ];
+            sampleData.forEach((item, i) => {
+                rows.push(`${i + 1},${item.idx},"${item.id}","${item.name}","${item.regency}",${item.statusStr},${item.val}`);
+            });
+            triggerCSVDownload(rows.join('\n'), `Sampel_30_Kelompok2_${seedStr}.csv`);
+            showToast('File CSV 30 sampel berhasil diunduh.', 'success');
+        }
+
+        function downloadPopulationCSV() {
+            const rows = ["No_Urut,ID_Kode_Desa,Nama_Desa,Kabupaten_Kota,Status_Internet,Kode_Biner"];
+            populationData.forEach((item) => {
+                rows.push(`${item.idx},"${item.id}","${item.name}","${item.regency}",${item.statusStr},${item.val}`);
+            });
+            triggerCSVDownload(rows.join('\n'), `Kerangka_Populasi_Bersih_Kelompok2.csv`);
+            showToast('File CSV kerangka populasi bersih berhasil diunduh.', 'success');
+        }
+
+        function triggerCSVDownload(csvContent, filename) {
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function copyAllSlidesText() {
+            const cards = document.querySelectorAll('#slidesContainer > div');
+            const allText = [];
+            cards.forEach(card => {
+                const header = card.querySelector('span:first-child').textContent + ' — ' + card.querySelector('span:last-child').textContent;
+                const body = card.querySelector('pre').textContent;
+                allText.push(`=== ${header} ===\n${body}`);
+            });
+            copyToClipboardFallback(allText.join('\n\n'), 'Seluruh naskah 10 slide PPT berhasil disalin ke clipboard!');
+        }
+
+        // ==========================================
+        // 10. INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        window.onload = function() {
+            // Set tanggal akses hari ini
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('metaAccessDate').value = today;
+
+            // Muat data simulasi latihan secara default agar dashboard langsung terisi & bisa diuji
+            loadSimulationData();
+        };
+    </script>
+</body>
+</html>
