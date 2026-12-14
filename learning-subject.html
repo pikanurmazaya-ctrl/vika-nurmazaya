@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Subject - Vika</title>
+
+<style>
+:root {
+    --pink: #ed4198;
+    --dark-pink: #b01858;
+    --light-pink: #fff0f6;
+    --soft-pink: #fde3ef;
+    --dark: #202938;
+    --gray: #68778a;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #fff6f9, #fde9f3);
+    color: var(--dark);
+    min-height: 100vh;
+}
+
+header {
+    background: rgba(255,255,255,.85);
+    border-bottom: 1px solid #f7cadd;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--dark-pink);
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--dark);
+    font-weight: 500;
+}
+
+nav a:hover {
+    color: var(--pink);
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 65px 25px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 12px 22px;
+    border: 1px solid #ffc6df;
+    background: #ffeaf4;
+    color: var(--dark-pink);
+    border-radius: 30px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: 43px;
+    margin-bottom: 15px;
+}
+
+h1 span {
+    color: var(--pink);
+}
+
+.subtitle {
+    color: var(--gray);
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.section-title {
+    margin: 35px 0 22px;
+    font-size: 25px;
+}
+
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+}
+
+.subject-card {
+    background: var(--white);
+    border: 1px solid #f8cfe0;
+    border-radius: 18px;
+    padding: 27px;
+    box-shadow: 0 8px 25px rgba(200, 70, 130, .07);
+    transition: .25s;
+    cursor: pointer;
+}
+
+.subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(200, 70, 130, .15);
+}
+
+.subject-icon {
+    width: 53px;
+    height: 53px;
+    border-radius: 14px;
+    background: var(--light-pink);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+.subject-card h3 {
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.subject-card p {
+    color: var(--gray);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.open-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: var(--pink);
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.page {
+    display: none;
+    animation: fade .3s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fade {
+    from {opacity: 0; transform: translateY(8px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.back {
+    display: inline-block;
+    color: var(--dark-pink);
+    text-decoration: none;
+    margin-bottom: 25px;
+    font-weight: bold;
+}
+
+.detail-card {
+    background: white;
+    border: 1px solid #f8cfe0;
+    padding: 30px;
+    border-radius: 18px;
+    margin-top: 20px;
+    box-shadow: 0 8px 25px rgba(200, 70, 130, .06);
+}
+
+.detail-card h3 {
+    margin-bottom: 12px;
+    color: var(--dark-pink);
+}
+
+.task-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--light-pink);
+    padding: 18px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--dark);
+    margin-top: 15px;
+    border: 1px solid #f8cfe0;
+}
+
+.task-link:hover {
+    background: var(--soft-pink);
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--gray);
+    font-size: 13px;
+    border-top: 1px solid #f7cadd;
+    margin-top: 60px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 18px 5%;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        gap: 18px;
+        font-size: 14px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    .container {
+        padding-top: 45px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Vika.</div>
+    <nav>
+        <a href="#" onclick="showPage('home')">Home</a>
+        <a href="#" onclick="showPage('learning')">Learning Subject</a>
+        <a href="#contact">Kontak</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <!-- HALAMAN HOME -->
+    <section id="home" class="page active">
+        <div class="hero">
+            <div class="badge">✨ My Learning Space</div>
+            <h1>Welcome to My <span>Learning Space</span></h1>
+            <p class="subtitle">
+                Ruang digital untuk menyimpan materi pembelajaran,
+                tugas, dan perjalanan akademik saya.
+            </p>
+            <a class="open-btn" href="#" onclick="showPage('learning')">
+                Explore Learning Subject →
+            </a>
+        </div>
+    </section>
+
+    <!-- HALAMAN LEARNING SUBJECT -->
+    <section id="learning" class="page">
+        <div class="hero">
+            <div class="badge">📚 Academic Corner</div>
+            <h1>Learning <span>Subject</span></h1>
+            <p class="subtitle">
+                Kumpulan mata kuliah dan ruang belajar saya.
+                Pilih mata kuliah untuk melihat detailnya.
+            </p>
+        </div>
+
+        <h2 class="section-title">My Subjects</h2>
+
+        <div class="subject-grid">
+
+            <div class="subject-card"
+                 onclick="showPage('strategic')">
+                <div class="subject-icon">📈</div>
+                <h3>Manajemen Strategik</h3>
+                <p>
+                    Ruang belajar untuk materi dan catatan
+                    mata kuliah Manajemen Strategik.
+                </p>
+                <span class="open-btn">Buka Materi →</span>
+            </div>
+
+            <div class="subject-card"
+                 onclick="showPage('statistika')">
+                <div class="subject-icon">📊</div>
+                <h3>Statistika Bisnis dan Analitika Data</h3>
+                <p>
+                    Ruang belajar statistika bisnis,
+                    analisis data, dan kumpulan tugas.
+                </p>
+                <span class="open-btn">Buka Materi →</span>
+            </div>
+
+            <div class="subject-card"
+                 onclick="showPage('keuangan')">
+                <div class="subject-icon">💰</div>
+                <h3>Manajemen Keuangan</h3>
+                <p>
+                    Ruang belajar konsep keuangan,
+                    pengelolaan dana, dan materi perkuliahan.
+                </p>
+                <span class="open-btn">Buka Materi →</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- MANAJEMEN STRATEGIK -->
+    <section id="strategic" class="page">
+        <a class="back" href="#" onclick="showPage('learning')">
+            ← Kembali ke Learning Subject
+        </a>
+
+        <div class="badge">📈 Subject 01</div>
+        <h1>Manajemen <span>Strategik</span></h1>
+        <p class="subtitle">
+            Ruang khusus mata kuliah Manajemen Strategik.
+        </p>
+
+        <div class="detail-card">
+            <h3>📚 Materi Pembelajaran</h3>
+            <p>
+                Tempat untuk menambahkan materi kuliah,
+                rangkuman, dan catatan Manajemen Strategik.
+            </p>
+        </div>
+    </section>
+
+    <!-- STATISTIKA -->
+    <section id="statistika" class="page">
+        <a class="back" href="#" onclick="showPage('learning')">
+            ← Kembali ke Learning Subject
+        </a>
+
+        <div class="badge">📊 Subject 02</div>
+        <h1>Statistika Bisnis dan <span>Analitika Data</span></h1>
+        <p class="subtitle">
+            Ruang belajar untuk statistika bisnis dan analitika data.
+        </p>
+
+        <div class="detail-card">
+            <h3>📚 Materi Pembelajaran</h3>
+            <p>
+                Tempat untuk menyimpan materi, rumus,
+                catatan, dan pembahasan perkuliahan.
+            </p>
+        </div>
+
+        <div class="detail-card">
+            <h3>📁 Subpage</h3>
+
+            <a class="task-link" href="#"
+               onclick="showPage('tugas')">
+                <span>📝 Tugas</span>
+                <strong>→</strong>
+            </a>
+        </div>
+    </section>
+
+    <!-- HALAMAN TUGAS -->
+    <section id="tugas" class="page">
+        <a class="back" href="#" onclick="showPage('statistika')">
+            ← Kembali ke Statistika Bisnis dan Analitika Data
+        </a>
+
+        <div class="badge">📝 Assignment Corner</div>
+        <h1>Daftar <span>Tugas</span></h1>
+        <p class="subtitle">
+            Kumpulan tugas mata kuliah Statistika Bisnis
+            dan Analitika Data.
+        </p>
+
+        <div class="detail-card">
+            <h3>📂 Tugas Perkuliahan</h3>
+            <p>
+                Belum ada tugas yang ditambahkan.
+                Kamu dapat mengisi bagian ini dengan daftar tugas,
+                file, link, atau deskripsi tugas.
+            </p>
+        </div>
+    </section>
+
+    <!-- MANAJEMEN KEUANGAN -->
+    <section id="keuangan" class="page">
+        <a class="back" href="#" onclick="showPage('learning')">
+            ← Kembali ke Learning Subject
+        </a>
+
+        <div class="badge">💰 Subject 03</div>
+        <h1>Manajemen <span>Keuangan</span></h1>
+        <p class="subtitle">
+            Ruang khusus mata kuliah Manajemen Keuangan.
+        </p>
+
+        <div class="detail-card">
+            <h3>📚 Materi Pembelajaran</h3>
+            <p>
+                Tempat untuk menambahkan materi kuliah,
+                catatan, dan rangkuman Manajemen Keuangan.
+            </p>
+        </div>
+    </section>
+
+</main>
+
+<footer id="contact">
+    © 2026 Vika Nurmazaya | My Personal Learning Space 💗
+</footer>
+
+<script>
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    const selectedPage = document.getElementById(pageId);
+
+    if (selectedPage) {
+        selectedPage.classList.add('active');
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+}
+</script>
+
+</body>
+</html>
