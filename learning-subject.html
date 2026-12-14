@@ -1,444 +1,589 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Learning Subject - Vika</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Subject — Vika Nurmazaya</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-<style>
 :root {
-    --pink: #ed4198;
-    --dark-pink: #b01858;
-    --light-pink: #fff0f6;
-    --soft-pink: #fde3ef;
-    --dark: #202938;
-    --gray: #68778a;
-    --white: #ffffff;
+  --bg-pink-light: #FFF5F8;
+  --bg-pink-soft: #FCE7F3;
+  --primary-pink: #EC4899;
+  --primary-pink-hover: #DB2777;
+  --brand-dark: #831843;
+  --text-dark: #1E293B;
+  --text-muted: #64748B;
+  --white: #FFFFFF;
+  --border-pink: #FBCFE8;
+  --shadow-soft: 0 10px 25px -5px rgba(236, 72, 153, 0.12), 0 8px 10px -6px rgba(236, 72, 153, 0.08);
+  --shadow-card: 0 4px 20px rgba(30, 41, 59, 0.05);
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #fff6f9, #fde9f3);
-    color: var(--dark);
-    min-height: 100vh;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #FFF5F8 0%, #FCE7F3 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
 }
 
+/* Navbar */
 header {
-    background: rgba(255,255,255,.85);
-    border-bottom: 1px solid #f7cadd;
-    padding: 22px 5%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 10;
+  background-color: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(251, 207, 232, 0.6);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .logo {
-    font-size: 25px;
-    font-weight: bold;
-    color: var(--dark-pink);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+  text-decoration: none;
+  letter-spacing: -0.5px;
 }
 
-nav {
-    display: flex;
-    gap: 30px;
+.nav-links {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
 }
 
-nav a {
-    text-decoration: none;
-    color: var(--dark);
-    font-weight: 500;
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-dark);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+  padding: 0.4rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-nav a:hover {
-    color: var(--pink);
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--primary-pink);
+  font-weight: 600;
 }
 
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 65px 25px;
+/* Dropdown Menu for Learning Subject */
+.dropdown {
+  position: relative;
 }
 
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 240px;
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: 0 15px 35px rgba(131, 24, 67, 0.12);
+  border: 1px solid var(--border-pink);
+  padding: 0.6rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all 0.25s ease;
+  list-style: none;
+}
+
+.dropdown:hover > .dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-item {
+  position: relative;
+}
+
+.dropdown-item > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+  width: 100%;
+}
+
+.dropdown-item > a:hover {
+  background-color: var(--bg-pink-light);
+  color: var(--primary-pink);
+}
+
+/* Sub-dropdown for Tugas */
+.sub-dropdown-menu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-left: 0.4rem;
+  min-width: 180px;
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: 0 15px 35px rgba(131, 24, 67, 0.12);
+  border: 1px solid var(--border-pink);
+  padding: 0.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(8px);
+  transition: all 0.25s ease;
+  list-style: none;
+}
+
+.dropdown-item:hover > .sub-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.sub-dropdown-menu a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-dark);
+}
+
+.sub-dropdown-menu a:hover {
+  background-color: var(--bg-pink-light);
+  color: var(--primary-pink);
+}
+
+/* Mobile Menu Toggle */
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--brand-dark);
+  cursor: pointer;
+}
+
+/* Main Content */
+main {
+  flex: 1;
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 3.5rem 2rem;
+}
+
+/* Hero Section (Home) */
 .hero {
-    text-align: center;
-    margin-bottom: 45px;
+  text-align: center;
+  padding: 4.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .badge {
-    display: inline-block;
-    padding: 12px 22px;
-    border: 1px solid #ffc6df;
-    background: #ffeaf4;
-    color: var(--dark-pink);
-    border-radius: 30px;
-    margin-bottom: 25px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-pink);
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-dark);
+  margin-bottom: 1.75rem;
+  box-shadow: 0 2px 10px rgba(236, 72, 153, 0.06);
 }
 
-h1 {
-    font-size: 43px;
-    margin-bottom: 15px;
+.hero h1 {
+  font-size: clamp(2.25rem, 5vw, 3.6rem);
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin-bottom: 1.25rem;
 }
 
-h1 span {
-    color: var(--pink);
+.hero h1 span {
+  color: var(--primary-pink);
 }
 
-.subtitle {
-    color: var(--gray);
-    font-size: 17px;
-    line-height: 1.7;
+.hero p {
+  max-width: 620px;
+  font-size: 1.08rem;
+  color: var(--text-muted);
+  margin-bottom: 2.5rem;
 }
 
-.section-title {
-    margin: 35px 0 22px;
-    font-size: 25px;
+.btn-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
-.subject-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 22px;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  border: none;
 }
 
-.subject-card {
-    background: var(--white);
-    border: 1px solid #f8cfe0;
-    border-radius: 18px;
-    padding: 27px;
-    box-shadow: 0 8px 25px rgba(200, 70, 130, .07);
-    transition: .25s;
-    cursor: pointer;
+.btn-primary {
+  background-color: var(--primary-pink);
+  color: var(--white);
+  box-shadow: var(--shadow-soft);
 }
 
-.subject-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 28px rgba(200, 70, 130, .15);
+.btn-primary:hover {
+  background-color: var(--primary-pink-hover);
+  transform: translateY(-2px);
 }
 
-.subject-icon {
-    width: 53px;
-    height: 53px;
-    border-radius: 14px;
-    background: var(--light-pink);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 25px;
-    margin-bottom: 20px;
+.btn-secondary {
+  background-color: var(--white);
+  color: var(--text-dark);
+  border: 1px solid var(--border-pink);
+  box-shadow: var(--shadow-card);
 }
 
-.subject-card h3 {
-    font-size: 19px;
-    margin-bottom: 12px;
+.btn-secondary:hover {
+  border-color: var(--primary-pink);
+  color: var(--primary-pink);
+  transform: translateY(-2px);
 }
 
-.subject-card p {
-    color: var(--gray);
-    font-size: 14px;
-    line-height: 1.6;
+/* Page Header & Breadcrumb */
+.page-header {
+  margin-bottom: 2.5rem;
 }
 
-.open-btn {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 11px 18px;
-    border-radius: 10px;
-    background: var(--pink);
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
 }
 
-.page {
-    display: none;
-    animation: fade .3s ease;
+.breadcrumb a {
+  color: var(--primary-pink);
+  text-decoration: none;
+  font-weight: 500;
 }
 
-.page.active {
-    display: block;
+.breadcrumb a:hover {
+  text-decoration: underline;
 }
 
-@keyframes fade {
-    from {opacity: 0; transform: translateY(8px);}
-    to {opacity: 1; transform: translateY(0);}
+.page-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
 }
 
-.back {
-    display: inline-block;
-    color: var(--dark-pink);
-    text-decoration: none;
-    margin-bottom: 25px;
-    font-weight: bold;
+.page-header p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 700px;
 }
 
-.detail-card {
-    background: white;
-    border: 1px solid #f8cfe0;
-    padding: 30px;
-    border-radius: 18px;
-    margin-top: 20px;
-    box-shadow: 0 8px 25px rgba(200, 70, 130, .06);
+/* Cards Grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.75rem;
 }
 
-.detail-card h3 {
-    margin-bottom: 12px;
-    color: var(--dark-pink);
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
 }
 
-.task-link {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--light-pink);
-    padding: 18px;
-    border-radius: 12px;
-    text-decoration: none;
-    color: var(--dark);
-    margin-top: 15px;
-    border: 1px solid #f8cfe0;
+.card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-pink);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-.task-link:hover {
-    background: var(--soft-pink);
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-soft);
 }
 
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: var(--bg-pink-soft);
+  color: var(--primary-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.card h2, .card h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.6rem;
+}
+
+.card p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background-color: var(--bg-pink-soft);
+  color: var(--brand-dark);
+  margin-bottom: 0.85rem;
+}
+
+/* Task List Styling */
+.task-item {
+  background: var(--white);
+  border: 1px solid var(--border-pink);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-card);
+}
+
+.task-info h3 {
+  font-size: 1.15rem;
+  color: var(--text-dark);
+  margin-bottom: 0.35rem;
+}
+
+.task-info p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--brand-dark);
+  font-weight: 500;
+}
+
+/* Contact Form */
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--text-dark);
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-pink);
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-control:focus {
+  border-color: var(--primary-pink);
+}
+
+/* Footer */
 footer {
-    text-align: center;
-    padding: 30px;
-    color: var(--gray);
-    font-size: 13px;
-    border-top: 1px solid #f7cadd;
-    margin-top: 60px;
+  text-align: center;
+  padding: 1.75rem 2rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  border-top: 1px solid rgba(251, 207, 232, 0.6);
+  background: rgba(255, 255, 255, 0.5);
 }
 
-@media(max-width:600px) {
-    header {
-        padding: 18px 5%;
-        flex-direction: column;
-        gap: 15px;
-    }
+/* Responsive */
+@media (max-width: 820px) {
+  .menu-toggle {
+    display: block;
+  }
 
-    nav {
-        gap: 18px;
-        font-size: 14px;
-    }
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border-pink);
+    gap: 1rem;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.06);
+  }
 
-    h1 {
-        font-size: 32px;
-    }
+  .nav-links.open {
+    display: flex;
+  }
 
-    .container {
-        padding-top: 45px;
-    }
+  .dropdown-menu,
+  .sub-dropdown-menu {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    box-shadow: none;
+    border: none;
+    border-left: 2px solid var(--border-pink);
+    border-radius: 0;
+    margin-left: 0.75rem;
+    padding: 0.25rem 0 0.25rem 0.75rem;
+  }
 }
 </style>
 </head>
-
 <body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Vika.</a>
+      <button class="menu-toggle" aria-label="Buka Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <ul class="nav-links">
+        <li><a href="tentang.html" >Tentang</a></li>
+        <li><a href="portofolio.html" >Portofolio</a></li>
+        <li class="dropdown">
+          <a href="learning-subject.html" class="active">Learning Subject ▾</a>
+          <ul class="dropdown-menu">
+            <li class="dropdown-item">
+              <a href="manajemen-strategik.html">Manajemen Strategik ▸</a>
+              <ul class="sub-dropdown-menu">
+                <li><a href="tugas-manajemen-strategik.html">📄 Tugas</a></li>
+              </ul>
+            </li>
+            <li class="dropdown-item">
+              <a href="statistika-bisnis.html">Statistika Bisnis ▸</a>
+              <ul class="sub-dropdown-menu">
+                <li><a href="tugas-statistika-bisnis.html">📄 Tugas</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="kontak.html" >Kontak</a></li>
+      </ul>
+    </div>
+  </header>
 
-<header>
-    <div class="logo">Vika.</div>
-    <nav>
-        <a href="#" onclick="showPage('home')">Home</a>
-        <a href="#" onclick="showPage('learning')">Learning Subject</a>
-        <a href="#contact">Kontak</a>
-    </nav>
-</header>
-
-<main class="container">
-
-    <!-- HALAMAN HOME -->
-    <section id="home" class="page active">
-        <div class="hero">
-            <div class="badge">✨ My Learning Space</div>
-            <h1>Welcome to My <span>Learning Space</span></h1>
-            <p class="subtitle">
-                Ruang digital untuk menyimpan materi pembelajaran,
-                tugas, dan perjalanan akademik saya.
-            </p>
-            <a class="open-btn" href="#" onclick="showPage('learning')">
-                Explore Learning Subject →
-            </a>
+  <main>
+    
+        <div class="page-header">
+          <div class="breadcrumb"><a href="index.html">Beranda</a> <span>/</span> <span>Learning Subject</span></div>
+          <h1>Learning Subject</h1>
+          <p>Ruang dokumentasi mata kuliah, ringkasan materi, dan arsip pengerjaan tugas kuliah.</p>
         </div>
-    </section>
 
-    <!-- HALAMAN LEARNING SUBJECT -->
-    <section id="learning" class="page">
-        <div class="hero">
-            <div class="badge">📚 Academic Corner</div>
-            <h1>Learning <span>Subject</span></h1>
-            <p class="subtitle">
-                Kumpulan mata kuliah dan ruang belajar saya.
-                Pilih mata kuliah untuk melihat detailnya.
-            </p>
-        </div>
-
-        <h2 class="section-title">My Subjects</h2>
-
-        <div class="subject-grid">
-
-            <div class="subject-card"
-                 onclick="showPage('strategic')">
-                <div class="subject-icon">📈</div>
-                <h3>Manajemen Strategik</h3>
-                <p>
-                    Ruang belajar untuk materi dan catatan
-                    mata kuliah Manajemen Strategik.
-                </p>
-                <span class="open-btn">Buka Materi →</span>
+        <div class="grid-2">
+          <div class="card">
+            <div>
+              <div class="card-icon">🧭</div>
+              <span class="tag">Mata Kuliah 01</span>
+              <h2>Manajemen Strategik</h2>
+              <p>Mempelajari formulasi, implementasi, dan evaluasi keputusan lintas fungsi yang memungkinkan organisasi mencapai tujuan jangka panjangnya.</p>
             </div>
-
-            <div class="subject-card"
-                 onclick="showPage('statistika')">
-                <div class="subject-icon">📊</div>
-                <h3>Statistika Bisnis dan Analitika Data</h3>
-                <p>
-                    Ruang belajar statistika bisnis,
-                    analisis data, dan kumpulan tugas.
-                </p>
-                <span class="open-btn">Buka Materi →</span>
+            <div class="card-actions">
+              <a href="manajemen-strategik.html" class="btn btn-primary">Buka Mata Kuliah</a>
+              <a href="tugas-manajemen-strategik.html" class="btn btn-secondary">📄 Lihat Tugas</a>
             </div>
+          </div>
 
-            <div class="subject-card"
-                 onclick="showPage('keuangan')">
-                <div class="subject-icon">💰</div>
-                <h3>Manajemen Keuangan</h3>
-                <p>
-                    Ruang belajar konsep keuangan,
-                    pengelolaan dana, dan materi perkuliahan.
-                </p>
-                <span class="open-btn">Buka Materi →</span>
+          <div class="card">
+            <div>
+              <div class="card-icon">📈</div>
+              <span class="tag">Mata Kuliah 02</span>
+              <h2>Statistika Bisnis</h2>
+              <p>Penerapan metode statistik dalam pengumpulan, pengolahan, analisis, dan interpretasi data untuk pengambilan keputusan bisnis berbasis bukti.</p>
             </div>
-
+            <div class="card-actions">
+              <a href="statistika-bisnis.html" class="btn btn-primary">Buka Mata Kuliah</a>
+              <a href="tugas-statistika-bisnis.html" class="btn btn-secondary">📄 Lihat Tugas</a>
+            </div>
+          </div>
         </div>
-    </section>
+        
+  </main>
 
-    <!-- MANAJEMEN STRATEGIK -->
-    <section id="strategic" class="page">
-        <a class="back" href="#" onclick="showPage('learning')">
-            ← Kembali ke Learning Subject
-        </a>
-
-        <div class="badge">📈 Subject 01</div>
-        <h1>Manajemen <span>Strategik</span></h1>
-        <p class="subtitle">
-            Ruang khusus mata kuliah Manajemen Strategik.
-        </p>
-
-        <div class="detail-card">
-            <h3>📚 Materi Pembelajaran</h3>
-            <p>
-                Tempat untuk menambahkan materi kuliah,
-                rangkuman, dan catatan Manajemen Strategik.
-            </p>
-        </div>
-    </section>
-
-    <!-- STATISTIKA -->
-    <section id="statistika" class="page">
-        <a class="back" href="#" onclick="showPage('learning')">
-            ← Kembali ke Learning Subject
-        </a>
-
-        <div class="badge">📊 Subject 02</div>
-        <h1>Statistika Bisnis dan <span>Analitika Data</span></h1>
-        <p class="subtitle">
-            Ruang belajar untuk statistika bisnis dan analitika data.
-        </p>
-
-        <div class="detail-card">
-            <h3>📚 Materi Pembelajaran</h3>
-            <p>
-                Tempat untuk menyimpan materi, rumus,
-                catatan, dan pembahasan perkuliahan.
-            </p>
-        </div>
-
-        <div class="detail-card">
-            <h3>📁 Subpage</h3>
-
-            <a class="task-link" href="#"
-               onclick="showPage('tugas')">
-                <span>📝 Tugas</span>
-                <strong>→</strong>
-            </a>
-        </div>
-    </section>
-
-    <!-- HALAMAN TUGAS -->
-    <section id="tugas" class="page">
-        <a class="back" href="#" onclick="showPage('statistika')">
-            ← Kembali ke Statistika Bisnis dan Analitika Data
-        </a>
-
-        <div class="badge">📝 Assignment Corner</div>
-        <h1>Daftar <span>Tugas</span></h1>
-        <p class="subtitle">
-            Kumpulan tugas mata kuliah Statistika Bisnis
-            dan Analitika Data.
-        </p>
-
-        <div class="detail-card">
-            <h3>📂 Tugas Perkuliahan</h3>
-            <p>
-                Belum ada tugas yang ditambahkan.
-                Kamu dapat mengisi bagian ini dengan daftar tugas,
-                file, link, atau deskripsi tugas.
-            </p>
-        </div>
-    </section>
-
-    <!-- MANAJEMEN KEUANGAN -->
-    <section id="keuangan" class="page">
-        <a class="back" href="#" onclick="showPage('learning')">
-            ← Kembali ke Learning Subject
-        </a>
-
-        <div class="badge">💰 Subject 03</div>
-        <h1>Manajemen <span>Keuangan</span></h1>
-        <p class="subtitle">
-            Ruang khusus mata kuliah Manajemen Keuangan.
-        </p>
-
-        <div class="detail-card">
-            <h3>📚 Materi Pembelajaran</h3>
-            <p>
-                Tempat untuk menambahkan materi kuliah,
-                catatan, dan rangkuman Manajemen Keuangan.
-            </p>
-        </div>
-    </section>
-
-</main>
-
-<footer id="contact">
-    © 2026 Vika Nurmazaya | My Personal Learning Space 💗
-</footer>
-
-<script>
-function showPage(pageId) {
-    document.querySelectorAll('.page').forEach(page => {
-        page.classList.remove('active');
-    });
-
-    const selectedPage = document.getElementById(pageId);
-
-    if (selectedPage) {
-        selectedPage.classList.add('active');
-        window.scrollTo({top: 0, behavior: 'smooth'});
-    }
-}
-</script>
-
+  <footer>
+    &copy; 2026 Vika Nurmazaya. Ruang Digital &amp; Catatan Akademik.
+  </footer>
 </body>
 </html>
